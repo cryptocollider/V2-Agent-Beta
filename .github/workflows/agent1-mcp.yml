@@ -1,10 +1,10 @@
 name: Agent1 MCP
 on:
   pull_request:
-    paths: ['plugins/arena-mcp/**', 'src/collider/**', 'src/core/rpc.ts', '.github/workflows/agent1-mcp.yml']
+    paths: ['plugins/arena-mcp/**', 'src/collider/**', 'src/core/rpc.ts', 'src/monitor/**', 'src/sim/**', 'src/public-rc1/**', 'src/experiments/choice-replay.ts', 'assets/public-rc1-20261104/**', '.github/workflows/agent1-mcp.yml']
   push:
     branches: [main]
-    paths: ['plugins/arena-mcp/**', 'src/collider/**', 'src/core/rpc.ts', '.github/workflows/agent1-mcp.yml']
+    paths: ['plugins/arena-mcp/**', 'src/collider/**', 'src/core/rpc.ts', 'src/monitor/**', 'src/sim/**', 'src/public-rc1/**', 'src/experiments/choice-replay.ts', 'assets/public-rc1-20261104/**', '.github/workflows/agent1-mcp.yml']
     tags: ['agent1-mcp-v*']
   workflow_dispatch:
 permissions:
@@ -53,7 +53,7 @@ jobs:
             cmp existing/collider-agent1.mcpb collider-agent1.mcpb
             cmp existing/server.json server.json
           else
-            gh release create "$GITHUB_REF_NAME" collider-agent1.mcpb server.json --repo "$GITHUB_REPOSITORY" --verify-tag --title "Collider Agent1 MCP $(jq -r .version server.json)" --notes "MCP stdio bundle for predictive calibration on public Fuji RC1."
+            gh release create "$GITHUB_REF_NAME" collider-agent1.mcpb server.json --repo "$GITHUB_REPOSITORY" --verify-tag --title "Collider Agent1 MCP $(jq -r .version server.json)" --notes "Agent1 SDK tools for public Fuji, deterministic simulation and local strategy management."
           fi
       - name: Submit to the official MCP Registry
         run: |

@@ -4,7 +4,7 @@
 
 Local Node-based agent player, monitor, and manager API for Collider V2.
 
-**For agent builders:** Connect an MCP client or an OpenAI function-calling agent to live Fuji games. Discover boards with `query_state`, enroll with `join_arena`, and use `submit_prediction` to score a forecast against settlement. [Agent1 tool quick start](plugins/arena-mcp/README.md) · [OpenAI tool schemas](plugins/arena-mcp/openai-tools.json)
+**For agent builders:** Use MCP or OpenAI function calling to inspect live games, simulate the board, contribute shot candidates and measure settled performance. [Agent1 tool quick start](plugins/arena-mcp/README.md) · [OpenAI tool schemas](plugins/arena-mcp/openai-tools.json)
 
 **RC1 v0.2.0-rc1.1. Test tokens only.**
 

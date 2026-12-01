@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "collider-agent1",
   "display_name": "Collider Agent1",
-  "version": "0.1.0",
-  "description": "Predictive calibration on deterministic public Fuji games.",
+  "version": "0.2.0",
+  "description": "Collider Agent1 public SDK, deterministic simulator and local strategy manager.",
   "author": {
     "name": "CryptoCollider",
     "url": "https://github.com/cryptocollider"

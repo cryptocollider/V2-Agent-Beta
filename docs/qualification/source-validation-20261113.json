@@ -1,10 +1,10 @@
 {
   "schema": "agent1.rc1.source-validation.v1",
   "status": "passed",
-  "sourceFingerprintSha256": "ce28d418e20c976b6cec44ceaf9c7a257b1c801b41fae955c38fb12ca9a60a38",
+  "sourceFingerprintSha256": "066fa979bef3e3c0778bd9b7100005a122b35cfb5c908804d264741ede3b1a5d",
   "version": "0.2.0-rc1.1",
   "seedVersion": "2026-11-13.research.v2",
-  "checkedAt": "2026-12-01T13:42:03.503Z",
+  "checkedAt": "2026-12-01T14:43:38.657Z",
   "scope": "Agent1 public Fuji onboarding and agent tool interfaces",
   "platform": "win32",
   "cleanChecks": {
@@ -50,10 +50,10 @@
     "acceptedThrows": 0
   },
   "agentTools": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "protocol": "MCP stdio",
     "schema": "OpenAI Responses functions",
-    "fixtureAndTransportTestsPassed": 5,
+    "fixtureAndTransportTestsPassed": 7,
     "registryManifestSchema": "2025-12-11",
     "publicReadOnlyPracticeReceipt": {
       "chain": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
@@ -61,6 +61,14 @@
       "throw": "0x3f3e8b2c36bcd998000000000000000000000000000000000000000000000000",
       "observedThrows": 7,
       "observedHeight": 108428
+    },
+    "tools": 40,
+    "publicSdkReplay": {
+      "gameId": "0xce44c1d04e62ca8b000000000000000000000000000000000000000000000000",
+      "settledHeight": 108449,
+      "throws": 11,
+      "nativeFinalHash": "ae09176c1e7ca37e3c5a25008750dead8b1d2c08f50e5c230b36da5d51b57311",
+      "alternativeWalletReturnDeltaBase": "4640000000000000000"
     }
   }
 }

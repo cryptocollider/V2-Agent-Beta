@@ -70,7 +70,7 @@ test('targeting verifies both routes and sends only a target preference',async t
     }else {res.statusCode=404;res.end('{}');}
   });
   await new Promise(r=>http.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>http.close(r)));
-  const call=createArenaTools({...options,monitorPort:http.address().port});
+  const call=createArenaTools({...options,monitorPort:http.address().port,allowStrategy:true});
   await assert.rejects(call('join_arena',{...join,target_agent:true}),/routing/);
   assert.deepEqual(mutations,[]);pinned=true;
   assert.equal((await call('join_arena',{...join,target_agent:true})).agent_target.state,'paused');
@@ -92,6 +92,7 @@ test('registry bundle checksum matches and extracted entry point works without n
   const metadata=JSON.parse(await readFile(new URL('./dist/server.json',import.meta.url)));
   assert.equal(metadata.packages[0].fileSha256,createHash('sha256').update(bytes).digest('hex'));
   const entries=new Map(readZip(bytes).map(e=>[e.name,e.data]));
+  assert.equal(createHash('sha256').update(entries.get('agent1-simulator.wasm')).digest('hex'),'bd5dcbe14cfcd98b8bbcdf3c4d7968ca5607b3a2ccb3593fb773ea4cdedbc561');
   const manifest=JSON.parse(entries.get('manifest.json'));
   assert.equal(metadata.version,manifest.version);
   const dir=await mkdtemp(path.join(tmpdir(),'collider-bundle-test-'));
@@ -103,4 +104,46 @@ test('registry bundle checksum matches and extracted entry point works without n
     await client.connect(new StdioClientTransport({command:process.execPath,args:[entry],cwd:dir}));
     assert.deepEqual((await client.listTools()).tools.map(t=>t.name),openaiTools.map(t=>t.name));
   }finally{await client.close();}
+});
+
+test('native SDK catalog and standalone strict OpenAI schema agree',async()=>{
+  const {nativeSchema}=await import('./native-tools.mjs');
+  assert.deepEqual(openaiTools.slice(0,nativeSchema.length),nativeSchema);
+  assert.equal(new Set(openaiTools.map(t=>t.name)).size,openaiTools.length);
+  const calls=[];
+  const reader={getClcRedemptionQuote:async(...args)=>{calls.push(args);return {enabled:true,clc_out:'9999999999999999999'};}};
+  const call=createArenaTools({reader,monitorPort:''});
+  assert.equal((await call('get_clc_redemption_quote',{user_id:game,points:'12345678901234567890'})).result.clc_out,'9999999999999999999');
+  assert.deepEqual(calls,[[game,'12345678901234567890']]);
+  await assert.rejects(call('get_balances',{user_id:game,endpoint:'other'}),/Invalid tool/);
+  await assert.rejects(call('get_manager_state',{}),/MONITOR_PORT/);
+});
+test('manager permissions, route pins, candidate scenarios, score adjustment and evidence projection',async t=>{
+  let pinned=false;
+  const writes=[];
+  const http=createServer(async(req,res)=>{
+    res.setHeader('content-type','application/json');
+    if(req.url==='/api/manager/state'){res.end(JSON.stringify({settings:{rpc:sdk.rpc},runtime:{rpc:pinned?sdk.rpc:'other',signingKeyFile:'excluded',doctrinePack:'peanut'},control:{state:'paused'},eligibilityCode:'MAX/G'}));return;}
+    if(req.url.startsWith('/api/manager/reveals?')){res.end(JSON.stringify({count:1,returned:1,rows:[{gameId:game,predictionReveal:{cid:'cid',localPath:'excluded'}}]}));return;}
+    let body='';for await(const c of req)body+=c;writes.push([req.url,req.method,body?JSON.parse(body):null]);
+    res.end(JSON.stringify({ok:true,state:'paused'}));
+  });
+  await new Promise(r=>http.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>http.close(r)));
+  const opts={monitorPort:http.address().port,allowStrategy:false,allowControl:false};
+  const observer=createArenaTools(opts),strategist=createArenaTools({...opts,allowStrategy:true});
+  await assert.rejects(observer('clear_overlay',{}),/ALLOW_STRATEGY/);
+  await assert.rejects(strategist('clear_overlay',{}),/routing/);
+  await assert.rejects(strategist('set_play_state',{action:'start'}),/ALLOW_CONTROL/);
+  assert.deepEqual(writes,[]);pinned=true;
+  const shot={id:'proposed',x:1,y:2,angleDeg:25,speedPct:65,spinPct:-10,asset:game,amount:'4000000000000000000'};
+  const args={id:'experiment',lifetime_seconds:60,candidates:[{...shot,futureScenarios:[{id:'follow',weight:1,futureThrows:[{...shot,id:'next',enterFrameOffset:25,acceptedAtHeightOffset:1}]}]}]};
+  await strategist('set_candidate_set',args);
+  assert.equal(writes[0][0],'/api/manager/candidate-set');assert.deepEqual(writes[0][2].candidates,args.candidates);
+  assert.ok(Date.parse(writes[0][2].expiresAt)>Date.now());
+  await strategist('set_overlay',{id:'experiment',lifetime_seconds:60,candidate_deltas:[],hole_deltas:[],asset_deltas:[],source_deltas:[{key:'manager',delta:2}]});
+  assert.deepEqual(writes[1][2].candidateSourceScoreDeltas,{manager:2});
+  const status=await observer('get_manager_state',{});
+  assert.equal(status.runtime.doctrinePack,'peanut');assert.equal(status.runtime.signingKeyFile,undefined);
+  assert.deepEqual((await observer('get_reveals',{game_id:game,limit:2})).rows[0].predictionReveal,{cid:'cid'});
+  assert.equal((await createArenaTools({...opts,allowControl:true})('set_play_state',{action:'stop'})).control.state,'paused');
 });

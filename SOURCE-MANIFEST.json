@@ -1,8 +1,8 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
   "version": "0.2.0-rc1.1",
-  "createdAt": "2026-12-01T13:42:03.503Z",
-  "sourceFingerprintSha256": "ce28d418e20c976b6cec44ceaf9c7a257b1c801b41fae955c38fb12ca9a60a38",
+  "createdAt": "2026-12-01T14:43:38.657Z",
+  "sourceFingerprintSha256": "066fa979bef3e3c0778bd9b7100005a122b35cfb5c908804d264741ede3b1a5d",
   "upstreamCommit": "44e448ab3640dae059804c00bb79b1e911817933",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
@@ -14,8 +14,8 @@
     },
     {
       "path": ".github/workflows/agent1-mcp.yml",
-      "bytes": 2774,
-      "sha256": "45e209816cf732d4abb8733667d5829aa5a5ba1fdbef2f76fc969b24e7f9d4f8"
+      "bytes": 3044,
+      "sha256": "e81963b509cbcbb16c48d90b7530f8815d64abb2618b8b4d875cf92d5c086e04"
     },
     {
       "path": ".github/workflows/rc1-source.yml",
@@ -114,8 +114,8 @@
     },
     {
       "path": "docs/qualification/source-validation-20261113.json",
-      "bytes": 2357,
-      "sha256": "9333a4020956a2a19c30fb5319f8db7d80f9ba3b681dbc581fc2e4bf0ae4c3c2"
+      "bytes": 2700,
+      "sha256": "c274bf0d4cc95248477a773edcb1e1a24f9ec495b2fbf57ae03b7286f25d9470"
     },
     {
       "path": "docs/RC1_QUICKSTART.md",
@@ -214,63 +214,68 @@
     },
     {
       "path": "plugins/arena-mcp/build.mjs",
-      "bytes": 369,
-      "sha256": "56615dd61fba93bc45b218cd0ba98bb723f9b648eb7b1b499e1ed3a823c89367"
+      "bytes": 566,
+      "sha256": "c277d33411deeee8984726d6bedabfc370ca7295494019537861fb92e083159b"
     },
     {
       "path": "plugins/arena-mcp/bundle.mjs",
-      "bytes": 1389,
-      "sha256": "5da489988289ff73af0a35605656bf027bc43eb60c15d84c375e31d65eab82b1"
+      "bytes": 1562,
+      "sha256": "d33c3bd7ad52af35975a7f62a1a5bb26b761ed8730cb79bc38bbcfddffd596f1"
     },
     {
       "path": "plugins/arena-mcp/manifest.json",
-      "bytes": 551,
-      "sha256": "a2b9fb931242d12c2bf00f50bc1b4ef70b9c40190a80137f68f6e6db76b500fc"
+      "bytes": 572,
+      "sha256": "05da3b4e5d0fe8079067fb819c1f056337054ae08fe4ca6e24f77b32bd8cb559"
+    },
+    {
+      "path": "plugins/arena-mcp/native-tools.mjs",
+      "bytes": 14417,
+      "sha256": "339ab5209df0b5f5f57344d7a3879175d7cd4cc6d3b5bb825d62a0d5edfd4887"
     },
     {
       "path": "plugins/arena-mcp/openai-tools.json",
-      "bytes": 2351,
-      "sha256": "a70bb49852c94e25f29374a35155a03ce0f86b6a7be9626e636410ecc4f83801"
+      "bytes": 28129,
+      "sha256": "aa6dcac8e2141879a3b101a1cdccb27511c97e7faf4d8ec703af3b00ca55871e"
     },
     {
       "path": "plugins/arena-mcp/package-lock.json",
       "bytes": 57613,
-      "sha256": "97ab5b5a97ccd09973ab46201b63573c52d3761ae589f33b79f65da865d84c10"
+      "sha256": "dc8660cee438713df98cc083aa286743f6f5bb4771d01b0a47940534e97b1f81"
     },
     {
       "path": "plugins/arena-mcp/package.json",
-      "bytes": 1139,
-      "sha256": "83bca85cf877ee88affd3bba7380018c53da8a748d39df22197b73c8f0dbc2ac"
+      "bytes": 1197,
+      "sha256": "909d31686150872986bec537693f7ec4a3c21e36f2deac0634d2fa6bb9f0d5f0"
     },
     {
       "path": "plugins/arena-mcp/reader.ts",
-      "bytes": 464,
-      "sha256": "d565f51d967197d394c98f536d2ef70952686d17d17f1ae74616b16aa8fb0cb7"
+      "bytes": 3265,
+      "sha256": "8391b55cc011c57c04acff3e113f89e068a56d9c17ff1138a087fa3f5a2c5788"
     },
     {
       "path": "plugins/arena-mcp/README.md",
-      "bytes": 4708,
-      "sha256": "216044953a9f8491e706c5ce2d681aaf8594fd703f2e8aca9e4fe6d9c3cfd6dd"
+      "bytes": 8130,
+      "sha256": "86b50c143d5f434d1e65e0a8792343b157de1ca1e3abc73ba67576032705abd8"
     },
     {
       "path": "plugins/arena-mcp/server.json",
-      "bytes": 1093,
-      "sha256": "379cbd58b88cda219560b57718097a1e29dc46c5b203c8c62d2d58f7d83b4b9f"
+      "bytes": 1470,
+      "sha256": "59b9e676a7687985b35697634fd4a2580125c50dc7f86a982ce36579fa6eeb68"
     },
     {
       "path": "plugins/arena-mcp/server.mjs",
-      "bytes": 1217,
-      "sha256": "a8f26cdebf9192011a18df9e298862ce6520024bdc497edb0299a2acdc9aa1ec"
+      "bytes": 1352,
+      "sha256": "bf8a271e38e946eb9933458d35774ad3fe965590a25ecc473d65c32eca7615cb"
     },
     {
       "path": "plugins/arena-mcp/test.mjs",
-      "bytes": 6367,
-      "sha256": "1e30d53a82bbec5a1ad1fc09911234dfebaa71e8dfd11a7e95a2f25b36b6e2a7"
+      "bytes": 9968,
+      "sha256": "211d5053f4986bf903e66bb12249553a7b3a4ce55e4aafd2a284fc90261f2afd"
     },
     {
       "path": "plugins/arena-mcp/tools.mjs",
-      "bytes": 7850,
-      "sha256": "914085371b998c8fb3034b42eacd4409927ffcc624914ba76dc78524d1be36ca"
+      "bytes": 8311,
+      "sha256": "5e1847ac68f943d23b865571a4908e47816018ad866fe5ecb76c124db4c0e459"
     },
     {
       "path": "plugins/collider-agent-claw/.codex-plugin/plugin.json",
@@ -349,8 +354,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 10432,
-      "sha256": "8866e08625467b7965306f2f948f6de8c7d0ed53d171d4becf2a42169e3af024"
+      "bytes": 10362,
+      "sha256": "ae8c4f0a19c9d7d99bb2eb0ec60a674af5b520a506b741866dc867bbb8cf2432"
     },
     {
       "path": "research.html",

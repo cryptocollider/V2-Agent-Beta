@@ -1,6 +1,6 @@
 {
   "name": "@cryptocollider/agent1-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Predictive calibration on deterministic Collider Fuji games with test-token rewards",
   "type": "module",
   "engines": {
@@ -19,7 +19,9 @@
     "openai-tools.json",
     "dist/reader.cjs",
     "README.md",
-    "server.json"
+    "server.json",
+    "native-tools.mjs",
+    "dist/agent1-simulator.wasm"
   ],
   "repository": {
     "type": "git",

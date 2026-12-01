@@ -1,6 +1,1019 @@
 [
   {
     "type": "function",
+    "name": "list_games",
+    "description": "List native games by status mask (1 open, 16 settled, null all). Offset and limit page the current chain snapshot.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "status_mask": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "status_mask",
+        "offset",
+        "limit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_game",
+    "description": "Read a native game, including its map, status, limits and settlement metadata.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "game_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_sim_input",
+    "description": "Read the full canonical board and physics input for independent simulation.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "game_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_game_simulator",
+    "description": "Read the artifact hash, arena schema and ABI bound to a game.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "game_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_frozen_confirmation_input",
+    "description": "Read a frozen confirmation round and encoded input when available.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "game_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "simulate_game",
+    "description": "Run the bundled, hash-checked Agent1 WASM against this game’s current getSimInput snapshot. Returns computed outcomes and final hash.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "game_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "replay_shot",
+    "description": "Compare one accepted shot with alternative motion at identical stake, player and subsequent throws. Requires a settled board that reproduces the native final hash. Returns both wallet returns in base units.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        },
+        "throw_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "angleDeg": {
+          "type": "number"
+        },
+        "speedPct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "spinPct": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "game_id",
+        "throw_id",
+        "x",
+        "y",
+        "angleDeg",
+        "speedPct",
+        "spinPct"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_game_report",
+    "description": "Read the native game report, including authoritative settled outcomes and accounting when available.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "game_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_hole_rules",
+    "description": "Read native hole rules used to interpret simulator outcomes.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_assets_meta",
+    "description": "Read authoritative asset identifiers, physics metadata and decimals.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "list_oracle_feeds",
+    "description": "Read current oracle feed prices, modes and usability as reported by the chain.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "resolve_user_id",
+    "description": "Resolve a 20-byte EVM wallet address to its Collider native user identifier.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_balances",
+    "description": "Read the user’s native asset balances in integer base units.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_ladder_user",
+    "description": "Read ladder points and throw counts for a native user.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_clc_redemption_quote",
+    "description": "Quote conversion of an exact whole points amount into CLC base units.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        },
+        "points": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,38})$"
+        }
+      },
+      "required": [
+        "user_id",
+        "points"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_bridge_deposit_credit",
+    "description": "Read cumulative deposit credit for one asset and native user.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "user_id",
+        "asset"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_auth_context",
+    "description": "Read public network, signing-domain and nonce context for a native user.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_block_events",
+    "description": "Page through native events at a specified block height.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "height",
+        "offset",
+        "limit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_manager_state",
+    "description": "Read live player control, active doctrine, limits, eligibility code and SDK route.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_eligibility",
+    "description": "Inspect per-game and asset eligibility, balances, reserves and rejected-candidate reasons for the latest scan.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_ranked_candidates",
+    "description": "Read ranked planner candidates, base and adjusted scores, predictions and which manager policy affected the choice.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "offset",
+        "limit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "preview_candidates",
+    "description": "Run the local keyless planning preview and inspect fresh simulated candidates. Availability depends on the running Agent1 profile.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "list_doctrines",
+    "description": "Read doctrine seeds, goal weights and research lessons from the installed manager.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_honest_score",
+    "description": "Read scored forecast performance, baseline and recent scored/reveal records from the local evidence window.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "limit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_reveals",
+    "description": "List local prediction commitments and reveals with scores and CIDs, optionally filtered by game.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "game_id",
+        "limit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_research_feedback",
+    "description": "Read the manager’s doctrine hypotheses, control/treatment experiments, and a page of observed decisions with settled feedback.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "offset",
+        "limit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "set_doctrine",
+    "description": "Select an installed doctrine pack on the resident player. Existing explicit settings can override doctrine defaults.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "doctrine": {
+          "type": "string",
+          "enum": [
+            "baseline",
+            "nutjob",
+            "tough_nut",
+            "peanut",
+            "prof_deez_nutz"
+          ]
+        }
+      },
+      "required": [
+        "doctrine"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_game_history",
+    "description": "Page through this player’s retained local scans, submitted throws or results for a game. Includes manager influence and accepted nonce evidence when recorded.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "runs",
+            "throws",
+            "results"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "game_id",
+        "kind",
+        "offset",
+        "limit"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "set_map_priority",
+    "description": "Set a map’s selection priority on the resident player (1 to 10, default 5). Returns saved value and runtime synchronization status.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "map_id": {
+          "type": "string",
+          "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "map_id",
+        "priority"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_overlay",
+    "description": "Read the player’s current tactical score overlay and expiration.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "get_candidate_set",
+    "description": "Read the player’s current contributed shots and future scenarios.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "set_overlay",
+    "description": "Replace the tactical overlay for a bounded lifetime. Deltas adjust eligible simulated candidates by hash, source, hole or asset.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "lifetime_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "candidate_deltas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^(0x)?[a-fA-F0-9]{1,64}$"
+              },
+              "delta": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "key",
+              "delta"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 128
+        },
+        "source_deltas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "enum": [
+                  "grid",
+                  "copy-seed",
+                  "history",
+                  "manager",
+                  "manual"
+                ]
+              },
+              "delta": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "key",
+              "delta"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 128
+        },
+        "hole_deltas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "delta": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "key",
+              "delta"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 128
+        },
+        "asset_deltas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+              },
+              "delta": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "key",
+              "delta"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "id",
+        "lifetime_seconds",
+        "candidate_deltas",
+        "source_deltas",
+        "hole_deltas",
+        "asset_deltas"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "set_candidate_set",
+    "description": "Replace contributed shot candidates. Each stake is in asset base units. Future scenarios model later throws. The resident planner simulates and filters proposals before choosing.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "lifetime_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 96
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "angleDeg": {
+                "type": "number"
+              },
+              "speedPct": {
+                "type": "number"
+              },
+              "spinPct": {
+                "type": "number"
+              },
+              "asset": {
+                "type": "string",
+                "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,38}$"
+              },
+              "futureScenarios": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 96
+                    },
+                    "weight": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "futureThrows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 96
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "angleDeg": {
+                            "type": "number"
+                          },
+                          "speedPct": {
+                            "type": "number"
+                          },
+                          "spinPct": {
+                            "type": "number"
+                          },
+                          "asset": {
+                            "type": "string",
+                            "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+                          },
+                          "amount": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,38}$"
+                          },
+                          "enterFrameOffset": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          },
+                          "acceptedAtHeightOffset": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "x",
+                          "y",
+                          "angleDeg",
+                          "speedPct",
+                          "spinPct",
+                          "asset",
+                          "amount",
+                          "enterFrameOffset",
+                          "acceptedAtHeightOffset"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 16
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "weight",
+                    "futureThrows"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "id",
+              "x",
+              "y",
+              "angleDeg",
+              "speedPct",
+              "spinPct",
+              "asset",
+              "amount",
+              "futureScenarios"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 32,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "lifetime_seconds",
+        "candidates"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "clear_candidate_set",
+    "description": "Clear the local manager candidate-set.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "clear_overlay",
+    "description": "Clear the local manager overlay.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "target_game",
+    "description": "Set or clear the player’s game preference. A live player may spend its configured stake on subsequent eligible throws.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0x)?[a-fA-F0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "game_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "set_play_state",
+    "description": "Start or stop the configured resident player. Starting enables real testnet throws under its existing controls and budget.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "start",
+            "stop"
+          ]
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
     "name": "query_state",
     "description": "Discover open Collider Fuji games or inspect an arena board, recorded forecasts and settled Brier scores. Use game_id null and offset 0 to discover games.",
     "strict": true,

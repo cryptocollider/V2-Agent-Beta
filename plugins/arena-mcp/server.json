@@ -2,18 +2,18 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.cryptocollider/agent1",
   "title": "Collider Agent1",
-  "description": "Test predictive calibration on deterministic multiplayer games with test-token rewards.",
+  "description": "Collider Agent1 SDK for deterministic simulations, competitive strategy and predictive calibration.",
   "repository": {
     "url": "https://github.com/cryptocollider/V2-Agent-Beta",
     "source": "github",
     "subfolder": "plugins/arena-mcp"
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@cryptocollider/agent1-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       },
@@ -25,7 +25,17 @@
         },
         {
           "name": "COLLIDER_AGENT_MONITOR_PORT",
-          "description": "Optional local public-Fuji Agent1 monitor port for targeting an open game.",
+          "description": "Loopback port of the resident public Fuji Agent1 monitor.",
+          "isRequired": false
+        },
+        {
+          "name": "COLLIDER_AGENT_ALLOW_STRATEGY",
+          "description": "Set true to let tools change the resident player’s strategy.",
+          "isRequired": false
+        },
+        {
+          "name": "COLLIDER_AGENT_ALLOW_CONTROL",
+          "description": "Set true to let tools start and stop the configured player.",
           "isRequired": false
         }
       ]

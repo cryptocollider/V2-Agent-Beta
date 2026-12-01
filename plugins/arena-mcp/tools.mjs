@@ -6,7 +6,8 @@ import Ajv from 'ajv';
 import openaiTools from './openai-tools.json' with { type: 'json' };
 import sdk from './dist/reader.cjs';
 
-export { openaiTools };
+import { nativeCall, nativeAccess } from './native-tools.mjs';
+export { openaiTools, nativeAccess };
 const ajv = new Ajv();
 const checks = new Map(openaiTools.map(tool => [tool.name, ajv.compile(tool.parameters)]));
 const pageSize = 25;
@@ -60,7 +61,8 @@ async function targetGame(port, gameId) {
 }
 
 export function createArenaTools({reader = sdk.reader, directory = process.env.COLLIDER_ARENA_DIR || path.join(homedir(), '.collider-agent1', 'arena'),
-  monitorPort = process.env.COLLIDER_AGENT_MONITOR_PORT} = {}) {
+  monitorPort = process.env.COLLIDER_AGENT_MONITOR_PORT,
+  allowStrategy = process.env.COLLIDER_AGENT_ALLOW_STRATEGY === 'true', allowControl = process.env.COLLIDER_AGENT_ALLOW_CONTROL === 'true'} = {}) {
   const gameDir = game => path.join(directory, sdk.chain, game.slice(2));
   const receiptFile = (game, ball) => path.join(gameDir(game), ball.slice(2) + '.json');
   const joinedFile = game => path.join(gameDir(game), 'joined.json');
@@ -81,6 +83,7 @@ export function createArenaTools({reader = sdk.reader, directory = process.env.C
     const validate = checks.get(name);
     if (!validate) throw Error('Unknown Collider tool');
     if (!validate(args)) throw Error('Invalid tool arguments: ' + ajv.errorsText(validate.errors));
+    if (nativeAccess(name)) return nativeCall(name,args,{reader,chain:sdk.chain,rpc:sdk.rpc,monitorPort,allowStrategy,allowControl});
     if (name === 'query_state' && args.game_id === null) {
       const games = (await reader.openGames()).filter(g => g.status === 0).sort((a,b) => b.last_throw_height - a.last_throw_height || id(a.game_id).localeCompare(id(b.game_id)));
       return { chain: sdk.chain, games: page(games.map(summary), args.offset) };
@@ -89,6 +92,7 @@ export function createArenaTools({reader = sdk.reader, directory = process.env.C
     if (name === 'join_arena') {
       const game = await gameState(gameId); stillOpen(game);
       if (args.target_agent && !monitorPort) throw Error('Set COLLIDER_AGENT_MONITOR_PORT to target an Agent1 instance');
+      if (args.target_agent && !allowStrategy) throw Error('Host must enable COLLIDER_AGENT_ALLOW_STRATEGY');
       const joined = await recordOnce(joinedFile(gameId), {chain:sdk.chain, game_id:gameId, joined_at:new Date().toISOString()});
       const target = args.target_agent ? await targetGame(monitorPort, gameId) : null;
       return { ...joined, game:summary(game), agent_target:target };
