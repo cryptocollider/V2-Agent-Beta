@@ -1,0 +1,1544 @@
+{
+  "contractVersion": "rc1-faucet-deposit-admission-v4",
+  "fixtures": [
+    {
+      "expected": {
+        "fundingEligible": true,
+        "globalBridgeReady": true,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "admission_purpose": "external-test-wallet-grant-only",
+          "amount": "4000000000000000000000",
+          "asset": "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16",
+          "claim_count": 0,
+          "collider_chain_id": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+          "custody_address": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+          "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+          "deposit_admission": {
+            "canSubmit": true,
+            "ready": true,
+            "status": "ready",
+            "warning": null
+          },
+          "dispenser": "0xa745451bf7b3c89bc20bb9057867a0083b73947a",
+          "evm_chain_id": 43113,
+          "faucet": "test-only",
+          "faucet_admission_version": "v4",
+          "gas_wei": "5000000000000000",
+          "grant_policy": {
+            "amount": "4000000000000000000000",
+            "challenge_lifetime_secs": 600,
+            "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+            "finality_blocks": 3,
+            "gas_wei": "5000000000000000",
+            "lifetime_gas_grants_cap": "100000000000000000",
+            "lifetime_token_cap": "80000000000000000000000",
+            "max_claims_24h": 20,
+            "max_queued": 20,
+            "maximum_fee_per_transaction_wei": "1000000000000000",
+            "maximum_gas_price_wei": "5000000000",
+            "minimum_remaining_gas_wei": "50000000000000000",
+            "one_claim_per_wallet": true
+          },
+          "grant_policy_sha256": "9d6f12d628b35176524c8692b52739c96e85e40ee519b9a16d248510d7c537cf",
+          "inventory_gas_wei": "225000000000000000",
+          "inventory_token_base": "100000000000000000000000",
+          "network": "fuji",
+          "network_domain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+          "network_id": 5,
+          "policy_hash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+          "readiness_checked_at_ms": 102000,
+          "readiness_expires_at_ms": 122000,
+          "ready": true,
+          "route_id": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26",
+          "snapshot_bridge_ready": true,
+          "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+        },
+        "httpStatus": 200
+      },
+      "name": "ready",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": true,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": true,
+          "reasons": [],
+          "relayCursorHeight": 200,
+          "relayFinalizedHeight": 200,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 200
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": true,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "admission_purpose": "external-test-wallet-grant-only",
+          "amount": "4000000000000000000000",
+          "asset": "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16",
+          "claim_count": 0,
+          "collider_chain_id": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+          "custody_address": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+          "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+          "deposit_admission": {
+            "canSubmit": true,
+            "ready": false,
+            "status": "queued",
+            "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+          },
+          "dispenser": "0xa745451bf7b3c89bc20bb9057867a0083b73947a",
+          "evm_chain_id": 43113,
+          "faucet": "test-only",
+          "faucet_admission_version": "v4",
+          "gas_wei": "5000000000000000",
+          "grant_policy": {
+            "amount": "4000000000000000000000",
+            "challenge_lifetime_secs": 600,
+            "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+            "finality_blocks": 3,
+            "gas_wei": "5000000000000000",
+            "lifetime_gas_grants_cap": "100000000000000000",
+            "lifetime_token_cap": "80000000000000000000000",
+            "max_claims_24h": 20,
+            "max_queued": 20,
+            "maximum_fee_per_transaction_wei": "1000000000000000",
+            "maximum_gas_price_wei": "5000000000",
+            "minimum_remaining_gas_wei": "50000000000000000",
+            "one_claim_per_wallet": true
+          },
+          "grant_policy_sha256": "9d6f12d628b35176524c8692b52739c96e85e40ee519b9a16d248510d7c537cf",
+          "inventory_gas_wei": "225000000000000000",
+          "inventory_token_base": "100000000000000000000000",
+          "network": "fuji",
+          "network_domain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+          "network_id": 5,
+          "policy_hash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+          "readiness_checked_at_ms": 102000,
+          "readiness_expires_at_ms": 122000,
+          "ready": true,
+          "route_id": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26",
+          "snapshot_bridge_ready": false,
+          "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+        },
+        "httpStatus": 200
+      },
+      "name": "queueable-deposit",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": false,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Deposit relay catching up: 199/200"
+              ],
+              "status": "queued",
+              "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "deposits: Deposit relay catching up: 199/200"
+          ],
+          "relayCursorHeight": null,
+          "relayFinalizedHeight": null,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": true,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "admission_purpose": "external-test-wallet-grant-only",
+          "amount": "4000000000000000000000",
+          "asset": "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16",
+          "claim_count": 0,
+          "collider_chain_id": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+          "custody_address": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+          "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+          "deposit_admission": {
+            "canSubmit": true,
+            "ready": true,
+            "status": "ready",
+            "warning": null
+          },
+          "dispenser": "0xa745451bf7b3c89bc20bb9057867a0083b73947a",
+          "evm_chain_id": 43113,
+          "faucet": "test-only",
+          "faucet_admission_version": "v4",
+          "gas_wei": "5000000000000000",
+          "grant_policy": {
+            "amount": "4000000000000000000000",
+            "challenge_lifetime_secs": 600,
+            "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+            "finality_blocks": 3,
+            "gas_wei": "5000000000000000",
+            "lifetime_gas_grants_cap": "100000000000000000",
+            "lifetime_token_cap": "80000000000000000000000",
+            "max_claims_24h": 20,
+            "max_queued": 20,
+            "maximum_fee_per_transaction_wei": "1000000000000000",
+            "maximum_gas_price_wei": "5000000000",
+            "minimum_remaining_gas_wei": "50000000000000000",
+            "one_claim_per_wallet": true
+          },
+          "grant_policy_sha256": "9d6f12d628b35176524c8692b52739c96e85e40ee519b9a16d248510d7c537cf",
+          "inventory_gas_wei": "225000000000000000",
+          "inventory_token_base": "100000000000000000000000",
+          "network": "fuji",
+          "network_domain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+          "network_id": 5,
+          "policy_hash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+          "readiness_checked_at_ms": 102000,
+          "readiness_expires_at_ms": 122000,
+          "ready": true,
+          "route_id": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26",
+          "snapshot_bridge_ready": false,
+          "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+        },
+        "httpStatus": 200
+      },
+      "name": "withdraw-only-lag",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": true,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Withdrawal index catching up: 99/100"
+              ],
+              "status": "queued",
+              "warning": "Withdrawals may be delayed. Funds are not guaranteed usable before a game closes."
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "withdrawals: Withdrawal index catching up: 99/100"
+          ],
+          "relayCursorHeight": 200,
+          "relayFinalizedHeight": 200,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": false,
+          "withdrawalIndexHeight": null,
+          "withdrawalIndexStateHash": null
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": true,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "admission_purpose": "external-test-wallet-grant-only",
+          "amount": "4000000000000000000000",
+          "asset": "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16",
+          "claim_count": 0,
+          "collider_chain_id": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+          "custody_address": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+          "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+          "deposit_admission": {
+            "canSubmit": true,
+            "ready": false,
+            "status": "queued",
+            "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+          },
+          "dispenser": "0xa745451bf7b3c89bc20bb9057867a0083b73947a",
+          "evm_chain_id": 43113,
+          "faucet": "test-only",
+          "faucet_admission_version": "v4",
+          "gas_wei": "5000000000000000",
+          "grant_policy": {
+            "amount": "4000000000000000000000",
+            "challenge_lifetime_secs": 600,
+            "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+            "finality_blocks": 3,
+            "gas_wei": "5000000000000000",
+            "lifetime_gas_grants_cap": "100000000000000000",
+            "lifetime_token_cap": "80000000000000000000000",
+            "max_claims_24h": 20,
+            "max_queued": 20,
+            "maximum_fee_per_transaction_wei": "1000000000000000",
+            "maximum_gas_price_wei": "5000000000",
+            "minimum_remaining_gas_wei": "50000000000000000",
+            "one_claim_per_wallet": true
+          },
+          "grant_policy_sha256": "9d6f12d628b35176524c8692b52739c96e85e40ee519b9a16d248510d7c537cf",
+          "inventory_gas_wei": "225000000000000000",
+          "inventory_token_base": "100000000000000000000000",
+          "network": "fuji",
+          "network_domain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+          "network_id": 5,
+          "policy_hash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+          "readiness_checked_at_ms": 102000,
+          "readiness_expires_at_ms": 122000,
+          "ready": true,
+          "route_id": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26",
+          "snapshot_bridge_ready": false,
+          "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+        },
+        "httpStatus": 200
+      },
+      "name": "both-queued",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": false,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Deposit relay catching up: 199/200"
+              ],
+              "status": "queued",
+              "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Withdrawal index catching up: 99/100"
+              ],
+              "status": "queued",
+              "warning": "Withdrawals may be delayed. Funds are not guaranteed usable before a game closes."
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "deposits: Deposit relay catching up: 199/200",
+            "withdrawals: Withdrawal index catching up: 99/100"
+          ],
+          "relayCursorHeight": null,
+          "relayFinalizedHeight": null,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": false,
+          "withdrawalIndexHeight": null,
+          "withdrawalIndexStateHash": null
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": false,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "error": "Readiness operation held",
+          "ready": false
+        },
+        "httpStatus": 503
+      },
+      "name": "blocked-deposit",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": false,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": false,
+              "ready": false,
+              "reasons": [
+                "Deposit relay catching up: 199/200"
+              ],
+              "status": "blocked",
+              "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "deposits: Deposit relay catching up: 199/200"
+          ],
+          "relayCursorHeight": null,
+          "relayFinalizedHeight": null,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": false,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "error": "Unknown/unavailable readiness schema",
+          "ready": false
+        },
+        "httpStatus": 503
+      },
+      "name": "provider-backoff",
+      "readiness": {
+        "body": {
+          "expiresAtMs": 0,
+          "ready": false,
+          "reasons": [
+            "read_provider_backoff"
+          ]
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": false,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "error": "Scoped readiness expired/future/stale",
+          "ready": false
+        },
+        "httpStatus": 503
+      },
+      "name": "stale",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": false,
+          "expiresAtMs": 109999,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Deposit relay catching up: 199/200"
+              ],
+              "status": "queued",
+              "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "deposits: Deposit relay catching up: 199/200"
+          ],
+          "relayCursorHeight": null,
+          "relayFinalizedHeight": null,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": false,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "error": "Unknown/unavailable readiness schema",
+          "ready": false
+        },
+        "httpStatus": 503
+      },
+      "name": "unknown-admission",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "unknown",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": false,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Deposit relay catching up: 199/200"
+              ],
+              "status": "queued",
+              "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "deposits: Deposit relay catching up: 199/200"
+          ],
+          "relayCursorHeight": null,
+          "relayFinalizedHeight": null,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": false,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "error": "Unknown/unavailable readiness schema",
+          "ready": false
+        },
+        "httpStatus": 503
+      },
+      "name": "unknown-collector",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v5",
+          "commonHeight": 100,
+          "depositFrontierCovered": false,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Deposit relay catching up: 199/200"
+              ],
+              "status": "queued",
+              "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "deposits: Deposit relay catching up: 199/200"
+          ],
+          "relayCursorHeight": null,
+          "relayFinalizedHeight": null,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": false,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "error": "Scoped readiness route mismatch",
+          "ready": false
+        },
+        "httpStatus": 503
+      },
+      "name": "wrong-scope",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": false,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Deposit relay catching up: 199/200"
+              ],
+              "status": "queued",
+              "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "deposits: Deposit relay catching up: 199/200"
+          ],
+          "relayCursorHeight": null,
+          "relayFinalizedHeight": null,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "wrong",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {
+        "X-Collider-Faucet-Admission": "v4",
+        "X-Collider-Faucet-Purpose": "external-test-wallet-grant-only"
+      }
+    },
+    {
+      "expected": {
+        "fundingEligible": false,
+        "globalBridgeReady": false,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "error": "Explicit v4 external-wallet admission contract required",
+          "ready": false
+        },
+        "httpStatus": 503
+      },
+      "name": "legacy-or-missing-opt-in",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": false,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": false,
+              "reasons": [
+                "Deposit relay catching up: 199/200"
+              ],
+              "status": "queued",
+              "warning": "Deposits may be delayed. Funds are not guaranteed usable before a game closes."
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": false,
+          "reasons": [
+            "deposits: Deposit relay catching up: 199/200"
+          ],
+          "relayCursorHeight": null,
+          "relayFinalizedHeight": null,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 503
+      },
+      "requestHeaders": {}
+    },
+    {
+      "expected": {
+        "fundingEligible": false,
+        "globalBridgeReady": true,
+        "promisesUsableBeforeGame": false,
+        "provesNativeCredit": false
+      },
+      "fixtureNowMs": 110000,
+      "health": {
+        "body": {
+          "amount": "4000000000000000000000",
+          "asset": "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16",
+          "claim_count": 0,
+          "collider_chain_id": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+          "custody_address": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+          "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+          "dispenser": "0xa745451bf7b3c89bc20bb9057867a0083b73947a",
+          "evm_chain_id": 43113,
+          "faucet": "test-only",
+          "gas_wei": "5000000000000000",
+          "grant_policy": {
+            "amount": "4000000000000000000000",
+            "challenge_lifetime_secs": 600,
+            "deployment_id": "public-rc1-clc-dispenser-20261104-v1",
+            "finality_blocks": 3,
+            "gas_wei": "5000000000000000",
+            "lifetime_gas_grants_cap": "100000000000000000",
+            "lifetime_token_cap": "80000000000000000000000",
+            "max_claims_24h": 20,
+            "max_queued": 20,
+            "maximum_fee_per_transaction_wei": "1000000000000000",
+            "maximum_gas_price_wei": "5000000000",
+            "minimum_remaining_gas_wei": "50000000000000000",
+            "one_claim_per_wallet": true
+          },
+          "grant_policy_sha256": "9d6f12d628b35176524c8692b52739c96e85e40ee519b9a16d248510d7c537cf",
+          "inventory_gas_wei": "10000000000000000000",
+          "inventory_token_base": "100000000000000000000000",
+          "network": "fuji",
+          "network_domain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+          "network_id": 5,
+          "policy_hash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+          "readiness_expires_at_ms": 122000,
+          "ready": true,
+          "route_id": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26",
+          "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+        },
+        "httpStatus": 200
+      },
+      "name": "legacy-v3-green-missing-contract-metadata",
+      "readiness": {
+        "body": {
+          "admissionPolicy": "queue-with-warning-v1",
+          "checkedAtMs": 102000,
+          "collectorVersion": "v4",
+          "commonHeight": 100,
+          "depositFrontierCovered": true,
+          "expiresAtMs": 122000,
+          "fujiFinalizedTip": 200,
+          "mode": "readiness_shadow",
+          "operations": {
+            "deposits": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            },
+            "withdrawals": {
+              "canSubmit": true,
+              "ready": true,
+              "reasons": [],
+              "status": "ready",
+              "warning": null
+            }
+          },
+          "public_ready": false,
+          "ready": true,
+          "reasons": [],
+          "relayCursorHeight": 200,
+          "relayFinalizedHeight": 200,
+          "scope": {
+            "assets": {
+              "0x0101010101010101010101010101010101010101010101010101010101010101": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x852f71c41b6c014d5d77ffb36ebc2f256bdce8126863968f4bbda776a6b8bda8",
+                "symbol": "USDC",
+                "token": "0x5425890298aed601595a70ab815c96711a31bc65"
+              },
+              "0x0505050505050505050505050505050505050505050505050505050505050505": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "1000000000000000",
+                "minWithdrawalAmount": "1000000000000000",
+                "policyHash": "0x19ffac9d0344bf3541a84bbaa7f7c5165d838fe6ab8a160ae557898802df8a33",
+                "symbol": "WAVAX",
+                "token": "0xd00ae08403b9bbb9124bb305c09058e32c39a48c"
+              },
+              "0x0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0xed45b48df08ce97d83af7e4eeba9d55984eb607e22f459b6eb05e91ffac10c3d",
+                "symbol": "LINK",
+                "token": "0x0b9d5d9136855f6fec3c0993fee6e9ce8a297846"
+              },
+              "0x0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d": {
+                "decimals": 6,
+                "depositsEnabled": true,
+                "minDepositAmount": "100000",
+                "minWithdrawalAmount": "100000",
+                "policyHash": "0x2f3596749a9a1e04c609d5e63472bd357c8907753ed38381670eb78f6b69332c",
+                "symbol": "EURC",
+                "token": "0x5e44db7996c682e92a960b65ac713a54ad815c6b"
+              },
+              "0x3e0e0f0eedd306b23b0f386df33a36fac07cbd9e45a7ad02d1c40adedbee2e16": {
+                "decimals": 18,
+                "depositsEnabled": true,
+                "minDepositAmount": "10000000000000000",
+                "minWithdrawalAmount": "10000000000000000",
+                "policyHash": "0x3244ca6db27e852db0deb7c3bd9c919536e9260b5e95ba06a5aa9c3662b27b43",
+                "symbol": "CLC",
+                "token": "0xaf4b602794c385e9e50b14abe284d93e1a0b971e"
+              }
+            },
+            "chainIdCb58": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+            "contract": "0x5939ca86957e7b49bc550c885dca7d7f694929f7",
+            "evmChainId": 43113,
+            "networkDomain": "0x33b848fb090b5558d6dd420513f6c8070737faebe58f5408897a2e862d084672",
+            "networkId": 5,
+            "routeId": "0xafeab6a5b9e1c169ba1a2627cb1c85a7ff25e4e24253567bc2ac0d8b8501ff26"
+          },
+          "signing_enabled": false,
+          "stateHash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "withdrawalIndexCaughtUp": true,
+          "withdrawalIndexHeight": 100,
+          "withdrawalIndexStateHash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "httpStatus": 200
+      },
+      "requestHeaders": {}
+    }
+  ]
+}

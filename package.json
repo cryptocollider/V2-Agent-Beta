@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "evaluate:manager": "node --import tsx src/cli/evaluate-manager.ts",
     "build": "tsc -p tsconfig.json && node scripts/export-doctrine-seeds.mjs",
     "prestart": "npm run build",
     "start": "node dist/cli/main.js",

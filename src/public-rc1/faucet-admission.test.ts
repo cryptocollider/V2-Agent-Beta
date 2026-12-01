@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { PUBLIC_RC1 } from "./contract.js";
+import { DEPOSIT_QUEUE_WARNING, readFaucetAdmission } from "./faucet-admission.js";
+import { assertFaucetHealth, ensurePublicFunding, hasUnfinishedPublicFunding } from "./funding.js";
+import { fundingFixture } from "./fixtures.test-support.js";
+import { publicJson } from "./http.js";
+import vectors from "./fixtures/faucet-v4-r03.json" with { type: "json" };
+
+test("backend faucet admission fixtures match the reviewed r03 pin", async () => {
+  const bytes = await readFile(new URL("./fixtures/faucet-v4-r03.json", import.meta.url));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),
+    "5a915238e58173988a7341b4777fad7ea951ea16ffff57470899d900c8c292ba");
+});
+
+for (const vector of vectors.fixtures) {
+  test("standalone faucet admission / " + vector.name, async () => {
+    const fetchFn: typeof fetch = async (input, init) => {
+      const url = String(input), health = url === PUBLIC_RC1.faucet + "/healthz";
+      assert.ok(health || url === PUBLIC_RC1.readiness);
+      assert.equal(init?.method, "GET");
+      assert.equal(init.redirect, "error");
+      const headers = new Headers(init.headers);
+      assert.equal(headers.get("X-Collider-Faucet-Admission"), health ? "v4" : null);
+      assert.equal(headers.get("X-Collider-Faucet-Purpose"), health ? "external-test-wallet-grant-only" : null);
+      const sample = health ? vector.health : vector.readiness;
+      return new Response(JSON.stringify(sample.body), { status: sample.httpStatus, headers: { "content-type": "application/json" } });
+    };
+    const result = readFaucetAdmission({ fetchFn, assertFaucetHealth, now: () => vector.fixtureNowMs });
+    if (!vector.expected.fundingEligible) {
+      await assert.rejects(result);
+      return;
+    }
+    const admission = await result;
+    assert.equal(admission.bridgeReady, vector.expected.globalBridgeReady);
+    assert.equal(admission.depositStatus, vector.readiness.body.operations!.deposits.status);
+    assert.equal(admission.warning, admission.depositStatus === "queued" ? DEPOSIT_QUEUE_WARNING : null);
+  });
+}
+
+test("queued external grant waits for full readiness before source signing and resumes from its original claim", async t => {
+  const f = await fundingFixture(t);
+  f.state.depositQueued = true;
+  const details: (string | null)[] = [];
+  const run = () => ensurePublicFunding({ settings: f.settings, wallet: f.wallet, dataDir: f.dir,
+    dependencies: f.dependencies, onProgress: row => { if (row.stage === "FAUCET_ADMISSION_CHECKED") details.push(row.detail); } });
+  await assert.rejects(run());
+  assert.deepEqual(details, [DEPOSIT_QUEUE_WARNING]);
+  assert.equal(f.state.claimWrites, 1);
+  assert.equal(f.state.sourceWrites.length, 0);
+  assert.ok(!f.state.calls.includes("eth_getTransactionCount"));
+  f.state.depositQueued = false;
+  const completed = await run();
+  assert.equal(completed.colliderCredit, PUBLIC_RC1.grant);
+  assert.equal(f.state.challenges, 1);
+  assert.equal(f.state.claimWrites, 1);
+  assert.equal(f.state.sourceWrites.length, 2);
+});
+
+test("a positive wallet balance cannot complete an outstanding grant journal before the original credit arrives", async t => {
+  const f = await fundingFixture(t);
+  const open = () => hasUnfinishedPublicFunding(f.dir, f.wallet.address);
+  const run = () => ensurePublicFunding({settings:f.settings,wallet:f.wallet,dataDir:f.dir,dependencies:f.dependencies});
+  assert.equal(await open(), false);
+  f.state.creditLag = true;
+  f.dependencies.checkpoint = async stage => { if(stage === "COLLIDER_CREDIT_PENDING")throw Error("fixture relay delay"); };
+  await assert.rejects(run(), /fixture relay delay/);
+  f.state.nativeFunded = 10n;
+  assert.equal(await open(), true);
+  await assert.rejects(run(), /fixture relay delay/);
+  assert.equal(await open(), true);
+  f.state.creditLag = false;
+  assert.equal((await run()).colliderCredit, PUBLIC_RC1.grant);
+  assert.equal(await open(), false);
+  assert.equal(f.state.claimWrites, 1);
+  assert.equal(f.state.sourceWrites.length, 2);
+});
+
+test("unavailable nonce-allocating challenge GET is issued once", async () => {
+  let calls = 0;
+  await assert.rejects(publicJson(PUBLIC_RC1.faucet + "/v1/challenge?address=fixture", {}, {
+    fetchFn: async () => { calls++; return new Response(null, {status:503}); }, sleep: async () => {},
+  }));
+  assert.equal(calls, 1);
+});
+
+test("a lost challenge response cannot allocate a replacement on restart", async t => {
+  const f = await fundingFixture(t);
+  const fetchFixture = f.dependencies.fetchFn!;
+  f.dependencies.fetchFn = async (input, init) => {
+    const response = await fetchFixture(input, init);
+    if (String(input).includes("/v1/challenge?")) throw new Error("fixture lost response");
+    return response;
+  };
+  const run = () => ensurePublicFunding({settings:f.settings,wallet:f.wallet,dataDir:f.dir,dependencies:f.dependencies});
+  await assert.rejects(run(), /fixture lost response/);
+  await assert.rejects(run(), /claim admission uncertain/);
+  assert.equal(f.state.challenges, 1);
+  assert.equal(f.state.claimWrites + f.state.sourceWrites.length, 0);
+});
+
+for (const stage of ["FAUCET_ADMISSION_CHECKED", "CHALLENGE_JOURNALED", "CLAIM_ATTEMPTED"]) {
+  test("expired admission holds funding after " + stage, async t => {
+    const f = await fundingFixture(t);
+    const start = f.dependencies.now!().getTime();
+    let elapsed = 0;
+    f.dependencies.now = () => new Date(start + elapsed);
+    f.dependencies.checkpoint = async current => { if (current === stage) elapsed = 17_000; };
+    await assert.rejects(ensurePublicFunding({settings:f.settings,wallet:f.wallet,dataDir:f.dir,dependencies:f.dependencies}),
+      /external wallet grant admission expired/);
+    assert.equal(f.state.challenges, stage === "FAUCET_ADMISSION_CHECKED" ? 0 : 1);
+    assert.equal(f.state.claimWrites + f.state.sourceWrites.length, 0);
+  });
+}

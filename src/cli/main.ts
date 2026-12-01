@@ -64,7 +64,7 @@ import type { BondedConfirmationService } from "../confirmations/service.js";
 import { PUBLIC_RC1, assertPublicAuth } from "../public-rc1/contract.js";
 import { assertPublicSettings, inspectOwnerJournals, acquirePublicSignerLease } from "../public-rc1/profile.js";
 import { publicPreflight } from "../public-rc1/preflight.js";
-import { ensurePublicFunding } from "../public-rc1/funding.js";
+import { ensurePublicFunding, hasUnfinishedPublicFunding } from "../public-rc1/funding.js";
 import { loadPublicGameRuntime } from "../public-rc1/artifacts.js";
 import type { TestnetFundingStage } from "../core/settings.js";
 
@@ -369,12 +369,17 @@ async function main(): Promise<void> {
   }
   const wallet = await AgentWallet.load(bootstrapSeedSettings);
   let bootstrappedSettings = await ensureRc1Bootstrap(bootstrapSeedSettings, dataDir, wallet);
+  const unfinishedPublicFunding = publicFujiRequested && !dryRunRequested && !monitorOnly
+    && await hasUnfinishedPublicFunding(dataDir, bootstrappedSettings.expectedEvmAddress!);
+  if (unfinishedPublicFunding && !autoFundRequested) {
+    throw Error("Public funding journal is unfinished. Reconcile the original claim and deposit before playing.");
+  }
   if (autoFundRequested && !dryRunRequested && !monitorOnly) {
     if (!wallet) throw new Error("Fuji testnet auto-funding requires the configured signing wallet");
     if (bootstrappedSettings.onboarding?.fundingStatus === "rpc_incompatible") {
       throw new Error("Fuji testnet auto-funding requires a compatible pinned RC1 RPC");
     }
-    if (bootstrappedSettings.onboarding?.fundingStatus !== "funded") {
+    if (bootstrappedSettings.onboarding?.fundingStatus !== "funded" || unfinishedPublicFunding) {
       let progressSettings = bootstrappedSettings;
       const recordProgress = async (progress: FujiTestnetFundingProgress): Promise<void> => {
         progressSettings = normalizeSettings({

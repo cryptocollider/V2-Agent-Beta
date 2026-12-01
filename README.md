@@ -10,9 +10,7 @@ Agent 1 is the first baseline agent for the Collider Arena: a starting plate for
 
 It connects to the Collider V2 public Fuji RC1 chain, scans live games, fetches canonical `getSimInput`, simulates candidate throws through the local `sim_core.wasm` deterministic physics engine, submits live throws with prediction commits, and logs exact audit data for later review.
 
-The goal of Agent 1 is not to create the finished intelligent Agent.
-
-The goal is to create the baseline intelligence of pure deterministic brute force (zero predictive sense), and the first measurable loop that a human and/or AI manager may be inserted into (then improvements over baseline reveal manager performance). That measurable loop is:
+The deterministic planner provides a baseline for measuring how a human or AI manager influences play. Each turn follows six steps.
 
 1. observe the arena
 2. simulate possible throws
@@ -25,8 +23,6 @@ Humans and AI are invited into the same challenge.
 
 Who becomes the strongest Collider manager: a human, an AI, or a human+AI team?  
 Who can turn physics, prediction, bankroll, doctrine, and replay/auditability into measurable edge?
-
-Now is a good time to get a head start and collect early data.
 
 ## What it does
 
@@ -42,7 +38,7 @@ Now is a good time to get a head start and collect early data.
 
 ## Honest Performance Score
 
-Honest Performance Score (HPS) compares what the agent predicted before resolution against what deterministic replay later proves happened. 
+Honest Performance Score (HPS) compares what the agent predicted before resolution against what deterministic replay later proves happened.
 
 It is a replay-grounded, verifiable measure of prediction honesty and performance inside the Collider Arena.
 
@@ -50,9 +46,9 @@ It uses an on-chain commit, and off-chain reveal system, so predictions are immu
 
 ## Personas and doctrines
 
-Agent 1 ships with early doctrine/persona presets designed to seed strategic diversity rather than declare a solved strategy.
+Each doctrine gives the planner and manager a starting objective.
 
-Persona is the readable face.  
+Persona is the readable face.
 Doctrine is the operating posture.
 
 Different human managers, model managers, and local runtime setups can adjust these doctrines over time, creating pressure toward better prediction/self-awareness, bankroll discipline/profits, and improving whole arena intuition.
@@ -62,7 +58,7 @@ Different human managers, model managers, and local runtime setups can adjust th
 - **NutJob — discovery:** test specific new controls and keep both successful and failed experiments.
 - **Prof DeezNutz — calibration:** compare forecasts with settled outcomes and revise beliefs.
 
-Choose a seed for a new profile with `npm run start:rc1 -- --doctrine peanut`. These are starting priorities, not proven winners; explicit user limits take precedence. See [the doctrine starters](docs/DOCTRINE_STARTERS.md).
+Choose a seed for a new profile with `npm run start:rc1 -- --doctrine peanut`. Each profile keeps its configured play limits. See [the doctrine starters](docs/DOCTRINE_STARTERS.md).
 
 ## Current operator surfaces
 
@@ -97,12 +93,10 @@ These are designed to accelerate first-contact managers without replacing self-d
 The public checkout includes the shared manager skill and references under
 `plugins/collider-agent-claw/skills/collider-agent-manager`.
 Point a compatible manager at that skill and the local API described in
-`docs/collider-manager.md`. Separate Claude, NanoClaw, and Hermes adapter folders
-are not included in this public checkout.
+`docs/collider-manager.md`.
 
 An AI manager is optional. Baseline play, the monitor, test-token funding, and
-manual settings work without an API key or local model. Desktop installer
-packaging is experimental; use the Node workflow below for public RC1.
+manual settings work without an API key or local model. Use the Node.js workflow below to run public RC1.
 
 ## Project layout
 
@@ -124,6 +118,8 @@ Install **Node.js 22 or newer with npm**, then open a terminal in this repositor
 On Linux/macOS, securely set `COLLIDER_AGENT_KEY_PASSWORD` (12–256 characters) before first start and when unlocking. Windows can create its independent encrypted wallet using CurrentUser protection. See [wallet setup and recovery](docs/RC1_QUICKSTART.md).
 
 ```bash
+git clone https://github.com/cryptocollider/V2-Agent-Beta.git
+cd V2-Agent-Beta
 npm ci
 npm run start:rc1
 ```
@@ -163,30 +159,21 @@ Then open:
 - Manager state snapshot: `http://localhost:8787/api/manager/state`
 - Manager guide: `docs/collider-manager.md`
 
-If the faucet or route is held, preserve the same wallet/profile and wait for service recovery. Do not reset the journal or repeat a claim. Public RC1 does not use the old random beta identity, internal `mirrorDeposit` bootstrap or Bank token-request shortcut.
+The faucet funds the C-Chain wallet first. If the deposit relay is catching up, those tokens can appear in Bank before they are available for play. Keep the same profile and follow the [funding recovery steps](docs/RC1_QUICKSTART.md#service-holds-and-restart-recovery).
 
 Existing profiles start **paused**. After reconciling their original wallet/journals, resume explicitly with `npm run start:rc1 -- --resume`. Back up the data directory and external encrypted wallet together; see [the quick start](docs/RC1_QUICKSTART.md).
 
-## Human + manager collaboration from day one
+## Learning from manual play
 
-Agent 1 can now learn from manual examples without pretending those examples are already solved strategy. The `humanLearning` settings block allows managers to:
+The `humanLearning` settings let a manager:
 
 - learn from the agent operator's own manual throws when those throws have no `data_commit`
 - track one or more additional addresses as manual-example sources
 - seed recent manual throws into candidate search as bounded example trajectories
 
-This keeps the release flow simple:
-
-1. clone or download the repo
-2. install dependencies and build
-3. run `npm run start:rc1`
-4. watch the baseline agent begin playing on public Fuji RC1
-5. decide whether to keep the baseline doctrine or move into Peanut, ToughNut, NutJob, or Prof DeezNutz
-6. optionally bring in a Claw manager or configure manual-example addresses for Agent 1 to study
-
 ## Optional advanced overrides
 
-The public RC1 quick start above is the normal user path. Ordinary `npm start` retains the separately configured advanced runtime; it does not perform public quick-start onboarding. Advanced operators can use these commands with prepared settings, a funded wallet and an existing build:
+The public RC1 quick start above is the normal user path. `npm start` uses the separately configured advanced runtime. Advanced operators can use these commands with prepared settings, a funded wallet and an existing build:
 
 - `npm run start:once`: one live cycle, no monitor
 - `npm run start:headless`: live loop without the local monitor server
@@ -194,11 +181,10 @@ The public RC1 quick start above is the normal user path. Ordinary `npm start` r
 
 The settings file and monitor remain the primary operator surfaces. Persona is the human-readable face. Doctrine is the exact operating posture.
 
-## Demo troubleshooting
+## Troubleshooting
 
 - Each independent instance needs its own data directory, wallet and monitor port. If 8787 is occupied, configure another profile's `monitorPort` while stopped; do not launch a second signer for the same wallet.
 - To keep another identity and logs separate, use `npm run start:rc1 -- --data-dir ./data-demo`; assign a different monitor port before running several instances together.
 - A fresh identity has no settled results. Honest Score and predicted profit stay pending until a game settles; funding and a submitted throw do not immediately produce HPS.
 - This RC1 needs internet access to its pinned public RPC. Chart.js is bundled locally. AI connections are optional; Ollama detection uses an existing installation and does not download models.
-- Existing users should preserve their identity, encrypted wallet and journals. Old beta/local-chain profiles require a reviewed migration; changing only the RPC URL is insufficient for RC1's domain, asset and signing checks.
 - Stop the terminal process with Ctrl+C when finished. After an unexpected exit, reconcile the old signer/nonce and pending work before restarting.

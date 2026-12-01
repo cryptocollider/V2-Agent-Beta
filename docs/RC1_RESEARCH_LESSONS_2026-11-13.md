@@ -4,9 +4,9 @@ These are scoped observations and software lessons, not a leaderboard of proven 
 
 ## Earlier comparisons
 
-The nominal eight-hour comparison stopped after roughly5h12m; a later four-hour test had an interruption, and another seeded test was cut short by a PC restart after about1h56m. Their recovered results belong to those observed windows, not to their planned duration. Peanut and Prof led different small cohorts. Deterministic doctrine scoring was active; these were not random-versus-LLM trials. A winner's overall profit cannot be attributed to a handful of manager interventions.
+The nominal eight-hour comparison stopped after roughly 5h12m; a later four-hour test had an interruption, and another seeded test was cut short by a PC restart after about 1h56m. Their recovered results belong to those observed windows, not to their planned duration. Peanut and Prof led different small cohorts. Deterministic doctrine scoring was active; these were not random-versus-LLM trials. A winner's overall profit cannot be attributed to a handful of manager interventions.
 
-On13November, the accelerated30-minute comparison accepted100 throws per doctrine (400 total), all settled at its saved audit. Verified selection changes were2/4/9/1 for ToughNut/Peanut/NutJob/Prof. The later accelerated four-hour window completed800 per doctrine (3,200 total);3,192 were settled at the saved checkpoint, with eight pending. Selection changes were11/16/31/4. It stopped at the approved deadline, rather than halfway through. One earlier UI round-limit pause was repaired during that window; the originally linked older comparison page and its time axis were also corrected.
+On 13 November, the accelerated30-minute comparison accepted 100 throws per doctrine (400 total), all settled at its saved audit. Verified selection changes were 2/4/9/1 for ToughNut/Peanut/NutJob/Prof. The later accelerated four-hour window completed 800 per doctrine (3,200 total);3,192 were settled at the saved checkpoint, with eight pending. Selection changes were 11/16/31/4. The run reached its scheduled deadline.
 
 | Four-hour checkpoint | Settled throws | Settled net CLC | Throw-attributed points |
 | --- | ---: | ---: | ---: |
@@ -19,7 +19,7 @@ Pending principal is excluded from realized net. Activity and board states diffe
 
 ## Two-hour research window
 
-The13November19:22:31–21:22:31 Perth window added durable notebooks, outcome joins, broader16-control previews, real search choices and bounded new controls. Early pilots exposed quota polling overshoot, stale runtime settings and growing-context problems. They were paused and repaired; all accepted pilots remained inside the original400-per-wallet allowance, with no deadline extension. The last controller ran66.64 minutes without a pre-deadline fault. This was not two hours of uninterrupted play.
+The13 November19:22:31–21:22:31 Perth window added durable notebooks, outcome joins, broader16-control previews, real search choices and bounded new controls. Early pilots exposed quota polling overshoot, stale runtime settings and growing-context problems. They were paused and repaired; all accepted pilots remained inside the original400-per-wallet allowance, with no deadline extension. The last controller ran66.64 minutes without a pre-deadline fault. This was not two hours of uninterrupted play.
 
 | Doctrine | Accepted | Settled at audit | Settled net CLC | Actual selection changes |
 | --- | ---: | ---: | ---: | ---: |
@@ -28,7 +28,7 @@ The13November19:22:31–21:22:31 Perth window added durable notebooks, outcome j
 | NutJob | 95 | 90 | +20.869 | 7 |
 | Prof DeezNutz | 55 | 54 | -38.718 | 8 |
 
-All258 accepted throws were on Classic at4CLC. Of those,250 had matched local HPS results; eight remained in one independently confirmed Open native game. All four were paused, wallet nonces reconciled and pending signed-operation flags clear at the final check. Four late policy updates were rejected by the deadline guard; no late policy application or replay was authorized.
+All258 accepted throws were on Classic at4 CLC. Of those,250 had matched local HPS results; eight remained in one independently confirmed Open native game. All four were paused, wallet nonces reconciled and pending signed-operation flags clear at the final check. Four late policy updates were rejected by the deadline guard; no late policy application or replay was authorized.
 
 ToughNut consistently simulated240 candidates/480 scenarios per submitted plan, versus Peanut60/120. The other two managers varied their budgets. NutJob proposed27 unique bounded novel controls and selected seven in live throws. ToughNut and Prof revised some hypothesis confidence downward after disappointing comparisons. These were measured behavior changes, not proof of better profit or model probability calibration.
 
@@ -50,10 +50,10 @@ ToughNut consistently simulated240 candidates/480 scenarios per submitted plan, 
 
 Counterbalanced baseline/treatment windows share manager-chosen activity and compute. Baseline removes LLM ranking and novel controls, not all manager influence. Boards, opponents and accepted sample counts change; this is not a randomized complete LLM-off ablation. Confidence can be revised after at least four settled throws per arm, but remains a manager belief rather than statistical significance. Most deterministic choices remained unchanged. Per-candidate point forecasts are unavailable; use actual matched awards.
 
-The fixed4CLC tests do not prove large-stake ValueTier behavior, generalize to every map, or establish a perfect shot. The Classic supply was often narrow, so Peanut's value-priority branch has stronger unit-test coverage than live comparative evidence. Repeat on held-out boards, matched activity/capital risk and several independent cohorts before promoting a strategy.
+The fixed 4 CLC tests do not prove large-stake ValueTier behavior, generalize to every map, or establish a perfect shot. The Classic supply was often narrow, so Peanut's value-priority branch has stronger unit-test coverage than live comparative evidence. Repeat on held-out boards, matched activity/capital risk and several independent cohorts before promoting a strategy.
 
 ## Performance checkpoint
 
-Instrumented player/preview RPC logs in the research window recorded51,015 requests with no recorded transport failures. Per-player p50 was about321ms, p95 about943–951ms and p99 about1.26–1.28s. Counts include idle polling and reconciliation; controller direct RPC reads are excluded. They are not pure per-throw efficiency measurements. Sampled local summaries were roughly3–40ms and notebook requests85–125ms. Deeper simulation cost several seconds and was measured separately from RPC latency.
+Instrumented player/preview RPC logs in the research window recorded 51,015 requests with no recorded transport failures. Per-player p50 was about 321ms, p95 about 943–951ms and p99 about 1.26–1.28s. Counts include idle polling and reconciliation; controller direct RPC reads are excluded. They are not pure per-throw efficiency measurements. Sampled local summaries were roughly 3–40ms and notebook requests 85–125ms. Deeper simulation cost several seconds and was measured separately from RPC latency.
 
-No new optimized VM endpoint or backend/VPS change was deployed by these client refinements. The RPC optimization proposal remains a proposal; instrument, batch and reduce redundant reads before claiming a throughput or fairness improvement.
+The measurements cover client requests to the existing public VM endpoints. See the [RPC performance study](AGENT_RPC_PERFORMANCE_2026-11-13.md) for sample sizes and proposed benchmarks.

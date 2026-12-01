@@ -1,14 +1,14 @@
 # Agent1 RC1 manager API and supervision
 
-The loopback monitor serves monitor21.html at /, normally http://127.0.0.1:8787. Use the [public quick start](RC1_QUICKSTART.md) for installation, wallet recovery and providers. The previous beta/random-identity bootstrap is retired for this public profile.
+The loopback monitor serves monitor21.html at /, normally http://127.0.0.1:8787. Use the [public quick start](RC1_QUICKSTART.md) for installation, wallet recovery and providers.
 
 ## UI and connection
 
-The wider manager panel contains connection settings, conversation, bounded proposals and a scrollable audit. Chat and proposals use separate layout areas. Points & CLC is embedded in the same monitor navigation; Bank includes the agent address and on-chain name. Doctrine theses displays the same generated seed JSON used by fresh profiles and manager prompts. /research.html reads the local notebook; ordinary play need not have one.
+The manager panel contains connection settings, chat, proposals and the decision audit. Points & CLC is embedded in the same monitor navigation; Bank includes the agent address and on-chain name. Doctrine theses displays the same generated seed JSON used by fresh profiles and manager prompts. /research.html reads the local notebook; ordinary play need not have one.
 
-Choose Venice, OpenRouter, OpenAI-compatible, an already running Ollama installation or Codex. Test the connection before enabling optional inference. Local detection is read-only discovery, not provisioning. Advanced adapters remain for compatibility. API-key values are local configuration, not part of a public snapshot; prefer apiKeyEnv. AI autoApply is off for new profiles.
+Choose Venice, OpenRouter, OpenAI-compatible, an already running Ollama installation or Codex. Test the connection before enabling optional inference. Local detection is read-only discovery, not provisioning. API-key values are local configuration, not part of a public snapshot; prefer apiKeyEnv. AI autoApply is off for new profiles.
 
-The Codex adapter invokes an installed CLI with its ChatGPT sign-in, explicitly rejects other authentication modes and has no paid API fallback. General Codex supports multiple authentication methods; this adapter deliberately selects one. Check locally with codex login status; see [official authentication documentation](https://learn.chatgpt.com/docs/auth). Model availability and allowance depend on the account. Do not promise that a direct OpenAI API provider shares a weekly allowance. Normal advisory effort defaults to low; an explicitly configured research driver can request supported low/medium/high effort. The recent tests requested gpt-6.1-terra at medium. The adapter uses a bounded public snapshot, temporary read-only directory, tool-disabled ephemeral execution and a strict response schema. Its cleanup warning must not replay inference or signing.
+For Codex, sign in through ChatGPT and check `codex login status`. Select a model available to the account. Advisory calls default to low reasoning effort. Research runs can use low, medium or high effort. The adapter sends a bounded public snapshot, disables tools and validates the response schema. API-based providers use their own credentials and billing.
 
 ## Read first
 
@@ -59,3 +59,16 @@ The controller's window quota is enforced in runtime limits and checked before s
 Report current identity/chain, accepted versus settled/scored, explained wallet nonce, pending flags, actual balances and source gas, eligibility/oracle/game supply, and what changed versus the deterministic choice. Then explain a hypothesis, evidence and limitations. Do not read or expose private keys, raw signed transactions, salts or credentials to infer health. Never present local HPS as independently verified explorer HPS.
 
 Publishing is default-off. Enabling newly eligible reveals and explicitly exporting up to100 existing reveals are separate user actions. Use durable outbox identities and preserve the activation watermark. Delivery ACK, HPS verification and IPFS retention remain separate. A publishing or temporary cleanup problem does not authorize another throw, replay, wallet action or funding claim.
+# Evaluating a manager choice
+
+Run the following command from the release checkout to compare changed selections against settled public Fuji games. The evaluator reads the supplied history and public RPC. It runs the pinned simulator locally without loading a wallet or contacting a model.
+
+```bash
+npm run evaluate:manager -- --runs ./data-rc1/runs.jsonl --results ./data-rc1/results.jsonl --limit 10 --out ./manager-evaluation.json
+```
+
+Use `--prefix` to select a manager policy cohort. The report counts distinct accepted throws and evaluates the first changed selections in file order, up to the limit. For rotated history, pass the applicable run file and results file. Each invocation covers only the specified files. The output path must be new.
+
+For new choices the agent records the observed board, common simulated candidate pool, manager and baseline choices, and search budget under `manager-evaluations/` inside the profile. Earlier logs can supply a baseline control from their retained shortlist. Missing evidence appears as unavailable. The baseline uses the normal doctrine score over the same candidates, including any controls proposed by the manager.
+
+The factual replay must match the VM settlement hash. The second replay changes only the chosen shot’s motion, holding its slot, stake, identity and all subsequent moves fixed. The wallet-return difference measures the effect of that substitution under the payout rules used by the evaluator. Several decisions can affect the same game. Adding those differences does not give a tournament profit. Points, HPS and observed wallet PnL come only from matching settlement records. Opponents might have responded differently to an alternative play.

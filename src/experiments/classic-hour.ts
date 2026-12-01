@@ -6,8 +6,14 @@ export const FOUR_HOUR_POLICY={...EIGHT_HOUR_POLICY,durationMs:4*3600000,roundMs
 export const ACCELERATED_POLICY={...FOUR_HOUR_POLICY,durationMs:1800000,maxNewThrows:100,roundMs:60000,maxInferenceRounds:30};
 export const ACCELERATED_FOUR_HOUR_POLICY={...ACCELERATED_POLICY,durationMs:4*3600000,maxNewThrows:800,maxInferenceRounds:240};
 export const RESEARCH_TWO_HOUR_POLICY={...ACCELERATED_POLICY,durationMs:2*3600000,maxNewThrows:400,maxInferenceRounds:120};
+export const RESEARCH_DAY_POLICY = {
+  ...EIGHT_HOUR_POLICY,
+  durationMs: 24 * 60 * 60 * 1000,
+  maxInferenceRounds: 240,
+  roundMs: 6 * 60 * 1000,
+};
 export function approvedExperimentPolicy(input:unknown){
-  for(const policy of [HOUR_POLICY,EIGHT_HOUR_POLICY,FOUR_HOUR_POLICY,ACCELERATED_POLICY,ACCELERATED_FOUR_HOUR_POLICY,RESEARCH_TWO_HOUR_POLICY])if(JSON.stringify(input)===JSON.stringify(policy))return {...policy};
+  for(const policy of [HOUR_POLICY,EIGHT_HOUR_POLICY,FOUR_HOUR_POLICY,ACCELERATED_POLICY,ACCELERATED_FOUR_HOUR_POLICY,RESEARCH_TWO_HOUR_POLICY,RESEARCH_DAY_POLICY])if(JSON.stringify(input)===JSON.stringify(policy))return {...policy};
   throw Error("Experiment policy differs from the approved bounded comparison policies");
 }
 export function activityDecision(payload:unknown,remaining:number,spendableBase:string,policy=HOUR_POLICY){

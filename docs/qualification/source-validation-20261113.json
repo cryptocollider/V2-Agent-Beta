@@ -1,147 +1,52 @@
 {
   "schema": "agent1.rc1.source-validation.v1",
   "status": "passed",
-  "sourceFingerprintSha256": "37a4e55603e080b200f9070a9acaa09931d55b50dc1b303fb84c71c3e55f1d25",
+  "sourceFingerprintSha256": "a78321be9871a1cb9bbdcd88d196caf533b647dc051ac4aaecee2680e7a9b4de",
   "version": "0.2.0-rc1.1",
   "seedVersion": "2026-11-13.research.v2",
-  "checkedAt": "2026-11-14T18:45:42.736Z",
+  "checkedAt": "2026-12-01T08:06:59.536Z",
+  "scope": "Public Fuji faucet v4, manager decision replay, per-profile research models and public guides",
   "platform": "win32",
-  "node": "v24.21.0",
-  "npm": "11.19.0",
   "cleanChecks": {
-    "dependencyInstall": "npm ci --no-audit --no-fund passed",
+    "dependencyInstall": "npm ci --no-audit --no-fund",
     "typecheck": "passed",
     "build": "passed",
-    "tests": 335,
-    "passed": 335,
-    "failed": 0,
-    "manifestAndAssetChecks": {
-      "ok": true,
-      "version": "0.2.0-rc1.1",
-      "seedVersion": "2026-11-13.research.v2",
-      "manifestFiles": 298,
-      "wasmVerified": true,
-      "chartVerified": true,
-      "privateContentFindings": 0
-    },
-    "helpOnlyStart": "passed; no profile initialized",
-    "gitTreeExport": "passed with core.autocrlf=true; pinned fixture and manifest bytes preserved by .gitattributes"
-  },
-  "browser": {
-    "scope": "Headless signer-free monitor with empty isolated settings. No live account, claim, model inference, financial form submission or chain action. Backend data unavailable is expected in this fixture.",
-    "engine": "isolated Brave headless",
-    "uncaughtExceptions": 0,
-    "externalScriptRequests": 0,
-    "routes": [
+    "helpOnlyStart": "passed",
+    "tests": [
       {
-        "route": "/",
-        "status": 200
-      },
-      {
-        "route": "/points-clc.html",
-        "status": 200
-      },
-      {
-        "route": "/research.html",
-        "status": 200
-      },
-      {
-        "route": "/bank-wallet.js",
-        "status": 200
-      },
-      {
-        "route": "/doctrine-guide.js",
-        "status": 200
-      },
-      {
-        "route": "/assets/vendor/chart.umd.min.js",
-        "status": 200
-      },
-      {
-        "route": "/api/doctrines",
-        "status": 200
-      },
-      {
-        "route": "/api/manager/research",
-        "status": 200
+        "node": "v24.21.0",
+        "passed": 356,
+        "failed": 0
       }
-    ],
-    "viewports": [
-      {
-        "width": 1600,
-        "height": 1100,
-        "manager": {
-          "id": "managerDock",
-          "x": 734,
-          "y": 183,
-          "width": 820,
-          "height": 899,
-          "display": "flex"
-        }
-      },
-      {
-        "width": 800,
-        "height": 1000,
-        "manager": {
-          "id": "managerDock",
-          "x": 12,
-          "y": 408,
-          "width": 766,
-          "height": 580,
-          "display": "flex"
-        }
-      }
-    ],
-    "visualReview": "Expanded desktop manager panels are separate; compact drawer is scrollable and within the viewport. Bank and research pages/assets are bundled.",
-    "checkedAt": "2026-11-13T14:28:18.158Z"
-  },
-  "publicServiceCheck": {
-    "method": "GET only; no claim, wallet initialization, signing, conversion, withdrawal or live model inference",
-    "checks": [
-      {
-        "name": "gateway",
-        "http": 200,
-        "mode": "authenticated_client",
-        "signingEnabled": true
-      },
-      {
-        "name": "readiness",
-        "http": 503,
-        "ready": false,
-        "mode": "readiness_shadow",
-        "reasons": [
-          "Feed unavailable"
-        ],
-        "signingEnabled": false
-      },
-      {
-        "name": "faucet",
-        "http": 503,
-        "ready": false
-      }
-    ],
-    "checkedAt": "2026-11-13T14:28:18.158Z"
-  },
-  "reviewedUpstreamCommit": "44e448ab3640dae059804c00bb79b1e911817933",
-  "latestUpstreamCommit": "44e448ab3640dae059804c00bb79b1e911817933",
-  "upstreamStillMatches": true,
-  "remainingGates": [
-    "Fresh live external-faucet-to-play-to-password-withdrawal onboarding not executed; funding readiness/faucet currently held.",
-    "Node22 and Ubuntu checks are defined in CI; this local clean qualification used Windows and the Node version above.",
-    "No desktop installer qualification or GitHub publication was performed.",
-    "Experiment snapshots retain their recorded unsettled counts and are not proof of a superior doctrine."
-  ],
-  "documentationRevision": {
-    "checkedAt": "2026-11-14T18:45:42.736Z",
-    "originalReadmeCommit": "44e448ab3640dae059804c00bb79b1e911817933",
-    "originalImageIntroAndStructurePreserved": true,
-    "humanNoteRemoved": true,
-    "conciseDoctrineSummaryAdded": true,
-    "priorQualifiedSourceFingerprintSha256": "b9eef6a227f23de4b0310d47b71ae18ca5ec6ed82447c1e12c43b2c88d8551c4",
-    "runtimeSourceChanged": false,
-    "packagingChanges": [
-      ".gitattributes disables EOL conversion to preserve pinned bytes",
-      "release-policy includes and requires .gitattributes"
     ]
+  },
+  "publicReadOnlyPreflight": {
+    "checkedAt": "2026-11-30T07:23:16.452Z",
+    "faucet": "external_test_wallet_grant_eligible",
+    "queue": "queued",
+    "depositReadiness": "held",
+    "nonce": 788,
+    "gameBindings": 6,
+    "signatures": 0,
+    "transactions": 0
+  },
+  "liveGrantOrSourceWritesTested": false,
+  "previousQualification": {
+    "fingerprint": "37a4e55603e080b200f9070a9acaa09931d55b50dc1b303fb84c71c3e55f1d25",
+    "record": "https://github.com/cryptocollider/V2-Agent-Beta/blob/40f495474abe91e9cdfcb4b90604757622004ca8/docs/qualification/source-validation-20261113.json"
+  },
+  "remainingGates": [
+    "Verified source deposit, exact native credit and first accepted throw for the November 30 faucet wallet",
+    "24-hour live comparison with independent doctrine managers",
+    "GitHub-hosted Windows verification for this revision"
+  ],
+  "previousFaucetCandidateFingerprint": "606c0db544f7acd46311d0a45e4197c35b29ad52ec8c80ea2eb9e3ffc2792e06",
+  "canaryCheckpoint": {
+    "test": "2026-11-30",
+    "faucetGrantClc": 4000,
+    "fujiGasGrantAvax": 0.005,
+    "confirmedAllowanceClc": 4000,
+    "bridgeCreditClc": 0,
+    "acceptedThrows": 0
   }
 }

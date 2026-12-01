@@ -141,6 +141,7 @@ export type CandidateContextLogView = {
 };
 
 export type RunLogRow = {
+  evaluation?: ArtifactLogRef;
   managerAdvice?:ManagerAdviceEvidence;
   ts: string;
   sessionId: string;

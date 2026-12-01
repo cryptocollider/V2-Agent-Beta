@@ -9,6 +9,7 @@ import { PUBLIC_RC1 as P, PUBLIC_ASSETS, FAUCET_SCOPE, GRANT_POLICY, POLICY_SHA2
 import { buildPublicSettings } from "./profile.js";
 import { EVENTS, type RpcCaller } from "./receipts.js";
 import type { PublicFundingDependencies } from "./funding.js";
+import admissionFixtures from "./fixtures/faucet-v4-r03.json" with { type: "json" };
 
 export function authFixture(user:string,epoch=7):any{return {network_id:5,domain_configured:true,network_domain:P.domain,l1_id:P.l1,chain_id:P.chainHex,
   last_accepted_height:100,native_intent_signing:{evm_chain_id:43113,epoch},eip712:{name:"Collider V2",version:"2",uses_chain_id:true,chain_id:"43113",domain_separator_field:"salt"},
@@ -36,7 +37,7 @@ export async function fundingFixture(t:{after:(fn:()=>Promise<unknown>)=>unknown
   const now=()=>new Date("2026-11-04T12:00:00Z"),tokenHash="0x"+"11".repeat(32),gasHash="0x"+"22".repeat(32),blockHash="0x"+"33".repeat(32);
   const state={claim:false,claimWrites:0,challenges:0,sourceWrites:[] as string[],nonce:0,tokenBalance:0n,allowance:0n,cumulative:0n,
     gasBalance:5000000000000000n,price:1000000000n,creditLag:false,healthUnavailable:false,readinessHeld:false,lostSendResponse:false,
-    badTokenEvent:false,badDepositEvent:false,badBlock:false,claimUnavailable:false,claimLostResponse:false,nativeFunded:0n,
+    badTokenEvent:false,badDepositEvent:false,badBlock:false,claimUnavailable:false,claimLostResponse:false,nativeFunded:0n,depositQueued:false,
     checkpoints:[] as string[],receipts:new Map<string,any>(),calls:[] as string[]};
   const event=(name:string,args:unknown[],address:string)=>({address,...EVENTS.encodeEventLog(EVENTS.getEvent(name)!,args)});
   const receipt=(hash:string,from:string,to:string,logs:any[]=[])=>({transactionHash:hash,from,to,status:"0x1",blockNumber:"0x3e8",blockHash,logs});
@@ -92,9 +93,17 @@ export async function fundingFixture(t:{after:(fn:()=>Promise<unknown>)=>unknown
   const response=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json"}});
   const fetchFn:typeof fetch=async(input,init)=>{
     const url=String(input);if(init?.redirect!=="error")throw Error("fixture requires redirect rejection");
-    if(url===P.readiness)return response(200,state.readinessHeld?{ready:false}:readinessFixture(now().getTime()));
-    if(url.endsWith("/healthz"))return state.healthUnavailable?response(503,{}):response(200,{...FAUCET_SCOPE,ready:true,network:"fuji",faucet:"test-only",amount:P.grant,gas_wei:P.gasGrant,
-      grant_policy:GRANT_POLICY,inventory_token_base:"100000000000000000000000",inventory_gas_wei:"250000000000000000",claim_count:0,readiness_expires_at_ms:now().getTime()+20000});
+    const admissionRequest=url.endsWith("/healthz")||url.includes("/v1/challenge?")||url.endsWith("/v1/claim");
+    const headers=new Headers(init.headers);
+    if(headers.get("X-Collider-Faucet-Admission")!==(admissionRequest?"v4":null) ||
+       headers.get("X-Collider-Faucet-Purpose")!==(admissionRequest?"external-test-wallet-grant-only":null)) {
+      throw Error("incorrect grant admission headers for "+new URL(url).pathname);
+    }
+    const sample=admissionFixtures.fixtures.find(row=>row.name===(state.depositQueued?"queueable-deposit":"ready"))!;
+    const times={checkedAtMs:now().getTime()-1000,expiresAtMs:now().getTime()+19000};
+    if(url===P.readiness)return response(sample.readiness.httpStatus,state.readinessHeld?{ready:false}:{...sample.readiness.body,...times});
+    if(url.endsWith("/healthz"))return state.healthUnavailable?response(503,{}):response(200,{...sample.health.body,
+      readiness_checked_at_ms:times.checkedAtMs,readiness_expires_at_ms:times.expiresAtMs});
     if(url.includes("/v1/claims/"))return state.claimUnavailable?response(503,{}):state.claim?response(200,grant()):response(404,{});
     if(url.includes("/v1/challenge?")){state.challenges++;return response(200,challengeFixture(wallet.address,now().getTime()));}
     if(url.endsWith("/v1/claim")&&init?.method==="POST"){

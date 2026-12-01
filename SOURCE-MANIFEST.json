@@ -1,8 +1,8 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
   "version": "0.2.0-rc1.1",
-  "createdAt": "2026-11-14T18:45:43.027Z",
-  "sourceFingerprintSha256": "37a4e55603e080b200f9070a9acaa09931d55b50dc1b303fb84c71c3e55f1d25",
+  "createdAt": "2026-12-01T08:06:59.536Z",
+  "sourceFingerprintSha256": "a78321be9871a1cb9bbdcd88d196caf533b647dc051ac4aaecee2680e7a9b4de",
   "upstreamCommit": "44e448ab3640dae059804c00bb79b1e911817933",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
@@ -89,8 +89,8 @@
     },
     {
       "path": "docs/collider-manager.md",
-      "bytes": 8188,
-      "sha256": "58c0777062df6c9af97bf74c73b3677d9061e43abcc821f0c15956c220e64702"
+      "bytes": 9205,
+      "sha256": "f8dffdaffa745324468fda87c703e15c0f52f5b6a66876ee9ab02bdf5d447b50"
     },
     {
       "path": "docs/DOCTRINE_STARTERS.md",
@@ -109,23 +109,23 @@
     },
     {
       "path": "docs/qualification/source-validation-20261113.json",
-      "bytes": 4540,
-      "sha256": "b7be5b901b91ff74492b6f88b9f75263a08f00317d2f1cfb001fd724d87efb8d"
+      "bytes": 1850,
+      "sha256": "6fc7e60d0c990927ae5d1f86f5ccb9d881b1ee3e19932eb21e9169ac8ddf2400"
     },
     {
       "path": "docs/RC1_QUICKSTART.md",
-      "bytes": 8035,
-      "sha256": "271a883af18807b4866b9b3b850d1574799230cb1e1b0b12ef76581598701fb5"
+      "bytes": 7720,
+      "sha256": "688ad736cdb66bf92eda7a04adfa8744af7e584c51e5529764084d4daec210e1"
     },
     {
       "path": "docs/RC1_RELEASE_2026-11-13.md",
-      "bytes": 4494,
-      "sha256": "3c32bb241cc2c8e1df6bb196c5e7a7c18abc5b60484b88ec1771b188c1681a36"
+      "bytes": 1435,
+      "sha256": "0a182c34304a98f1f70e77651d48af9edaec98ee5d5537e8ab8653a1a160a467"
     },
     {
       "path": "docs/RC1_RESEARCH_LESSONS_2026-11-13.md",
-      "bytes": 8675,
-      "sha256": "9b1560a8da22e5007a7f9e3bed4dd7908b2dee4b8d1a8c1e086f6c8545bc4f2d"
+      "bytes": 8463,
+      "sha256": "106d0730c5f776fd08dcd19f625ccdcb7ec5042dc33cf243887f8b35cb87ce2f"
     },
     {
       "path": "doctrine-guide.js",
@@ -199,8 +199,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 2374,
-      "sha256": "29ac16640a3f96268e2c6b79857d60d864bb2e6498abed6f64863ab53e7521b0"
+      "bytes": 2447,
+      "sha256": "f97b0dacedefe1567b9154c3d939a5923303aeb4af1c32a6a8f4c37ea2de6154"
     },
     {
       "path": "plugins/collider-agent-claw/.codex-plugin/plugin.json",
@@ -279,8 +279,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 11331,
-      "sha256": "28b46801e98876e0364fb8811790e7a8b86f12ff358bcbbb7e1080fa81047a55"
+      "bytes": 10082,
+      "sha256": "cbc1dc04ada4c7d2fe6fa45d9e03a192de7028bc0abc024ffc4a6fb2383cdcb5"
     },
     {
       "path": "research.html",
@@ -309,8 +309,8 @@
     },
     {
       "path": "scripts/package-rc1.mjs",
-      "bytes": 8302,
-      "sha256": "61be1c22f695101ddbc10cd95b63441b27ebea932f92d72b927723802e4c8c18"
+      "bytes": 5948,
+      "sha256": "89ebe2b0a0bfc5b3f67c4b69d9daaed951b5c94645204912a74937d175efaa77"
     },
     {
       "path": "scripts/release-policy.mjs",
@@ -374,8 +374,8 @@
     },
     {
       "path": "src/agent/loop.ts",
-      "bytes": 52001,
-      "sha256": "ef87d47b00766e5ceb8ab53e39b729e6268db760887fb2ee77b41b58cd523732"
+      "bytes": 53422,
+      "sha256": "ab778454f3eccd67cdbb809e98aa661a60936b5f4d44ca8d15a6975b260ee593"
     },
     {
       "path": "src/agent/planning-assets.test.ts",
@@ -553,9 +553,14 @@
       "sha256": "472d59a51f47b05aede3cc6c753174a20ac7c5a15cf2068b100ec79a3cf1f6f8"
     },
     {
+      "path": "src/cli/evaluate-manager.ts",
+      "bytes": 6384,
+      "sha256": "d20249667aa0146558e443962d367822c55f003ec8d9e59b30c018f5c48439bf"
+    },
+    {
       "path": "src/cli/main.ts",
-      "bytes": 36090,
-      "sha256": "aece7d41a0a417ca34e41a50572c049f97ab44f1b51c6282253429494a36a7bd"
+      "bytes": 36501,
+      "sha256": "c59986484c167c6c50a9c03d339a2ee15b4005684fb90d1dffc67e3b9fa08f7f"
     },
     {
       "path": "src/cli/monitor.ts",
@@ -599,8 +604,8 @@
     },
     {
       "path": "src/cli/run-classic-hour.ts",
-      "bytes": 30829,
-      "sha256": "d6225368f17fb68ad42af689c3baea66b1d0ab214ea6f3e428f4adfb022d7f1a"
+      "bytes": 31334,
+      "sha256": "7b7854541969b2a0a96f1ff3a7178bc79dfef5e3ac9744b84428689ea45d1093"
     },
     {
       "path": "src/cli/run-doctrine-pilot.ts",
@@ -974,8 +979,8 @@
     },
     {
       "path": "src/core/storage.ts",
-      "bytes": 10714,
-      "sha256": "9cb3dcd7c37833574cdf41317b4708b01792448782e6e31359d09f01bf344b2a"
+      "bytes": 10745,
+      "sha256": "8ac72d1d9cece3081c1c78b65a187b5bdadc3befbd92ad0ee2c271f14164c46f"
     },
     {
       "path": "src/core/ws.ts",
@@ -991,6 +996,16 @@
       "path": "src/experiments/bind-advice.ts",
       "bytes": 67,
       "sha256": "2c23692c6fcc84560d536b24113ca6978fce71bd9516d560905e33386a7f4bfb"
+    },
+    {
+      "path": "src/experiments/choice-replay.test.ts",
+      "bytes": 1571,
+      "sha256": "d2bdc066d07c4d0130abb7ce1c307699cbbb6497772b614d0c039b3f4b1681ee"
+    },
+    {
+      "path": "src/experiments/choice-replay.ts",
+      "bytes": 2890,
+      "sha256": "27f7c0fdee36aeea8ba137efa4b2b337b165c25516333d181a52cadbf5dfb52d"
     },
     {
       "path": "src/experiments/classic-hour-metrics.test.ts",
@@ -1009,8 +1024,8 @@
     },
     {
       "path": "src/experiments/classic-hour.ts",
-      "bytes": 3868,
-      "sha256": "cb935ca79284ecc842e6617aad69511de0845a6c3cc7bb5efee0803f5c6bee06"
+      "bytes": 4040,
+      "sha256": "132c121ac055ec2d3dda8c9fbc525fa8c6c985d25befa01dc474335098dd65fa"
     },
     {
       "path": "src/experiments/doctrine-baseline.test.ts",
@@ -1308,9 +1323,24 @@
       "sha256": "b924746dc76035fb3135c38595cb6b35349c36ab52ff64b0dd8ec59352874643"
     },
     {
+      "path": "src/public-rc1/faucet-admission.test.ts",
+      "bytes": 6049,
+      "sha256": "8aa0b2030392ee7682734384bdcea5833e88b8cb32ab79f24a175fd104defcb1"
+    },
+    {
+      "path": "src/public-rc1/faucet-admission.ts",
+      "bytes": 12506,
+      "sha256": "fca5ae0f0ee6de2932ac2db8bb1751c684613f59a3117136b6f9c9e22f9681ba"
+    },
+    {
       "path": "src/public-rc1/fixtures.test-support.ts",
-      "bytes": 10865,
-      "sha256": "615e6c5c4fe3f7a6c5d5c1ce0945c1ae6e59b0f39118ffe9786d06f0af2886a7"
+      "bytes": 11479,
+      "sha256": "ff85e642e868d2ac86e49220966b1bb4b9a30dc1a3ee0ae6019f667a908c878f"
+    },
+    {
+      "path": "src/public-rc1/fixtures/faucet-v4-r03.json",
+      "bytes": 66055,
+      "sha256": "5a915238e58173988a7341b4777fad7ea951ea16ffff57470899d900c8c292ba"
     },
     {
       "path": "src/public-rc1/funding.test.ts",
@@ -1319,18 +1349,18 @@
     },
     {
       "path": "src/public-rc1/funding.ts",
-      "bytes": 17357,
-      "sha256": "5a1aaa229900589c94f98f0054c603cabca8712ef25fdc80e1fbae5a61b50586"
+      "bytes": 18909,
+      "sha256": "b8d8e4f37a6c27171cbb1dd4a6656da89692a69ce9990618fe828154babc66b3"
     },
     {
       "path": "src/public-rc1/http.ts",
-      "bytes": 2978,
-      "sha256": "896a444391010c6b634a07bc823f8eb637fafb6aa1e560bc181d6d049191b823"
+      "bytes": 3116,
+      "sha256": "17b8f3985dbc2fd3bcd41988794c0db5d294ce8f64e3d6b0b5e0a659c3746d28"
     },
     {
       "path": "src/public-rc1/preflight.ts",
-      "bytes": 3035,
-      "sha256": "54af64a3af1bb416039487877e18bb2273f859d408d041ae804ebda76ea36cd8"
+      "bytes": 3182,
+      "sha256": "951855bafee49873bcae3a3b89afa7890044814df2bebe9737a9858c062a6c5d"
     },
     {
       "path": "src/public-rc1/profile.ts",
@@ -1489,13 +1519,14 @@
     },
     {
       "path": "UPSTREAM_UPDATE.md",
-      "bytes": 2361,
-      "sha256": "4565f2844de554dad39237bae8e7ce8f20528b0628fee90bd7998415679afb7f"
+      "bytes": 675,
+      "sha256": "95003f0302878dd9a2240a6bcb191bb0651912c3126770f6884b0313df30051e"
     },
     {
       "path": "UPSTREAM-RECONCILIATION.json",
       "bytes": 17702,
       "sha256": "83ac34fdce1523b691cf9028bf0566aa9d7db045b6a927e27e8b02bcd7a9aa36"
     }
-  ]
+  ],
+  "candidateBaseCommit": "40f495474abe91e9cdfcb4b90604757622004ca8"
 }

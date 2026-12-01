@@ -1123,7 +1123,7 @@ export async function runAgentOnce(
         withoutOverlayWinnerHash: null as string | null,
       },
     };
-  }).sort((a, b) => b.score.final - a.score.final);
+  });
 
   // Audit the same valid planned candidate set without the manager bias; no physics rerun.
   const noOverlaySelection = cfg.selectionMode === "random" ? null : chooseBestRanked(
@@ -1131,6 +1131,7 @@ export async function runAgentOnce(
       .sort((a,b) => b.score.final-a.score.final), cfg.candidateBudget,
   );
   const withoutOverlayWinnerHash = noOverlaySelection?.winner ? hashCandidate(noOverlaySelection.winner.candidate) : null;
+  contextualRanked.sort((a, b) => b.score.final - a.score.final);
   for (const row of contextualRanked) (row.meta as unknown as RankedCandidateMeta).withoutOverlayWinnerHash = withoutOverlayWinnerHash;
   const rankedForSelection = cfg.selectionMode === "random"
     ? shuffleRankedRows(contextualRanked)
@@ -1187,7 +1188,7 @@ export async function runAgentOnce(
   const winnerMeta = extractRankedCandidateMeta(chosen.winner);
   const stoppedBy = deriveStoppedBy(eligibilitySnapshot, chosen.stoppedBy);
 
-  const managerAdvice = {policyId:overlay?.id??null,proposed:managerCandidates.length,eligible:filtered.filter(c=>c.source==="manager").length,simulated:baseRanked.filter(p=>p.candidate.source==="manager").length,scoreAffected:contextualRanked.filter(r=>(r.meta as any).overlayScoreDelta!==0).length,selectedChanged:!!chosen.winner && hashCandidate(chosen.winner.candidate)!==withoutOverlayWinnerHash};
+  const managerAdvice = {policyId:overlay?.id??null,proposed:managerCandidates.length,eligible:filtered.filter(c=>c.source==="manager").length,simulated:baseRanked.filter(p=>p.candidate.source==="manager").length,scoreAffected:contextualRanked.filter(r=>(r.meta as any).overlayScoreDelta!==0).length,selectedChanged:!!chosen.winner && !!withoutOverlayWinnerHash && hashCandidate(chosen.winner.candidate)!==withoutOverlayWinnerHash};
   setManagerSnapshots(eligibilitySnapshot, {
     ts: nowIso,
     gameId,
@@ -1263,6 +1264,27 @@ export async function runAgentOnce(
   if (!winnerPlan) {
     throw new Error("missing winner plan for prediction commit");
   }
+
+  // Freeze both choices and the common scored pool before submission or settlement.
+  const observedBoard = cfg.storage && overlay && noOverlaySelection?.winner
+    ? await writeArtifactJson({dir:cfg.storage.rootDir + "/manager-evaluations/boards",schema:"agent1.manager-board.v1",payload:canonicalInput})
+    : null;
+  const evaluation = cfg.storage && observedBoard && overlay && noOverlaySelection?.winner
+    ? await writeArtifactJson({
+        dir: cfg.storage.rootDir + "/manager-evaluations",
+        schema: "agent1.manager-choice.v1",
+        payload: {
+          schema: "agent1.manager-choice.v1", decisionId, gameId, mapId: selectedGame.map_id,
+          policyId: overlay.id, strategy: activeBuiltInStrategy, doctrine: cfg.agentProfile?.doctrinePack,
+          boardSha256: observedBoard.sha256Hex, boardCid: observedBoard.cid,
+          observedThrows: canonicalInput.throws.map(t => bytesToHex32(t.id)),
+          baseline: hashCandidate(noOverlaySelection.winner.candidate), selected: hashCandidate(winnerCandidate),
+          search: searchTiming, budget: cfg.candidateBudget,
+          candidates: contextualRanked.map(row => ({hash: hashCandidate(row.candidate), control: row.candidate,
+            baseScore: extractRankedCandidateMeta(row)?.baseScore.final, adjustedScore: row.score.final})),
+        },
+      })
+    : undefined;
 
   const predictionCommitBundle = buildPredictionCommitBundle({
     holeRules,
@@ -1356,6 +1378,7 @@ export async function runAgentOnce(
       adjustedScore: winnerMeta?.adjustedScore,
       overlay: toOverlayLogView(winnerMeta),
       managerAdvice,
+      evaluation,
       predictionCommit,
     });
 

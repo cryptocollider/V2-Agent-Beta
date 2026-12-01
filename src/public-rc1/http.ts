@@ -24,7 +24,8 @@ export async function publicJson<T>(url:string,init:RequestInit={},dependencies:
   const u=new URL(url),faucetRoot=PUBLIC_RC1.faucet+"/";
   requirePublic(u.protocol==="https:"&&!u.username&&!u.password&&!u.hash
     && (url.startsWith(faucetRoot)||url===PUBLIC_RC1.gateway||url===PUBLIC_RC1.readiness),"public HTTP URL not pinned");
-  const isRead=!init.method||init.method==="GET",sleep=dependencies.sleep??(ms=>new Promise(r=>setTimeout(r,ms)));
+  // A challenge GET allocates a nonce and must not be retried as a status read.
+  const isRead=(!init.method||init.method==="GET")&&url.split("?")[0]!==PUBLIC_RC1.faucet+"/v1/challenge",sleep=dependencies.sleep??(ms=>new Promise(r=>setTimeout(r,ms)));
   for(let attempt=0;;attempt++){
     const response=await (dependencies.fetchFn??fetch)(url,{...init,redirect:"error",signal:AbortSignal.timeout(15000),headers:{accept:"application/json",...init.headers}});
     requirePublic(!response.redirected&&!(response.status>=300&&response.status<400),"redirect rejected");
