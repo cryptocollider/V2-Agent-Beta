@@ -33,6 +33,7 @@ export type TestnetFundingStage =
   | "COMPLETE"
   | "AMBIGUOUS"
   | "FAILED"
+  | "AWAITING_BRIDGE_READINESS"
   | "AWAITING_FAUCET_SETUP";
 
 export type TestnetAutoFundingSettings = {
@@ -286,7 +287,7 @@ function normalizeOnboardingSettings(value: Partial<AgentOnboardingSettings> | n
   const allowedStages = new Set<TestnetFundingStage>([
     "DISABLED", "CHECKING", "CLAIM_PENDING", "CLAIM_COMPLETE", "APPROVAL_PENDING",
     "APPROVAL_CONFIRMED", "DEPOSIT_PENDING", "EVM_DEPOSIT_CONFIRMED",
-    "COLLIDER_CREDIT_PENDING", "COMPLETE", "AMBIGUOUS", "FAILED", "AWAITING_FAUCET_SETUP",
+    "COLLIDER_CREDIT_PENDING", "COMPLETE", "AMBIGUOUS", "FAILED", "AWAITING_FAUCET_SETUP", "AWAITING_BRIDGE_READINESS",
   ]);
   return {
     ...DEFAULT_ONBOARDING_SETTINGS,

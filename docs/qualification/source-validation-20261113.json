@@ -1,11 +1,11 @@
 {
   "schema": "agent1.rc1.source-validation.v1",
   "status": "passed",
-  "sourceFingerprintSha256": "31de37e572ffc0cb2aaf5360dc70f5ce3ac318c7355086f7b117b90861bd901a",
+  "sourceFingerprintSha256": "49eb9f2d4975c32f763fb9f8dff393de99a960c22dacc2d9830e77d7cf2ec302",
   "version": "0.2.0-rc1.1",
   "seedVersion": "2026-11-13.research.v2",
-  "checkedAt": "2026-12-01T08:34:49.937Z",
-  "scope": "Public Fuji faucet v4, manager decision replay, per-profile research models and public guides",
+  "checkedAt": "2026-12-01T12:29:52.501Z",
+  "scope": "Public Fuji funding recovery from temporary bridge readiness holds before deposit signing and broadcast",
   "platform": "win32",
   "cleanChecks": {
     "dependencyInstall": "npm ci --no-audit --no-fund",
@@ -15,7 +15,7 @@
     "tests": [
       {
         "node": "v24.21.0",
-        "passed": 357,
+        "passed": 360,
         "failed": 0
       }
     ]

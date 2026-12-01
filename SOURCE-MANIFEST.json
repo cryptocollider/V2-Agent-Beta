@@ -1,8 +1,8 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
   "version": "0.2.0-rc1.1",
-  "createdAt": "2026-12-01T08:34:49.937Z",
-  "sourceFingerprintSha256": "31de37e572ffc0cb2aaf5360dc70f5ce3ac318c7355086f7b117b90861bd901a",
+  "createdAt": "2026-12-01T12:29:52.501Z",
+  "sourceFingerprintSha256": "49eb9f2d4975c32f763fb9f8dff393de99a960c22dacc2d9830e77d7cf2ec302",
   "upstreamCommit": "44e448ab3640dae059804c00bb79b1e911817933",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
@@ -109,13 +109,13 @@
     },
     {
       "path": "docs/qualification/source-validation-20261113.json",
-      "bytes": 1850,
-      "sha256": "91607236e439147852b88085ca58fcbba9a286e5b5ee6c236b912b192bbdc74a"
+      "bytes": 1860,
+      "sha256": "a0ac05f3f150ee7c079bcddf23ba01a3b65b9a497035530b5a119445dd60153b"
     },
     {
       "path": "docs/RC1_QUICKSTART.md",
-      "bytes": 7720,
-      "sha256": "688ad736cdb66bf92eda7a04adfa8744af7e584c51e5529764084d4daec210e1"
+      "bytes": 7765,
+      "sha256": "8193f9ad963270c00de0e12392537aa2d9ca48eabe904961cc18019116e32e72"
     },
     {
       "path": "docs/RC1_RELEASE_2026-11-13.md",
@@ -559,8 +559,8 @@
     },
     {
       "path": "src/cli/main.ts",
-      "bytes": 36501,
-      "sha256": "c59986484c167c6c50a9c03d339a2ee15b4005684fb90d1dffc67e3b9fa08f7f"
+      "bytes": 36851,
+      "sha256": "822ab0231a5eadfe1918f060bdcb20322f122cfc9191c546bd5cc02fb8129b30"
     },
     {
       "path": "src/cli/monitor.ts",
@@ -969,8 +969,8 @@
     },
     {
       "path": "src/core/settings.ts",
-      "bytes": 19079,
-      "sha256": "7ed6564706a6b719e05c93e9d41bbaca0c78798f3a9997ba0a54895cba07adf3"
+      "bytes": 19141,
+      "sha256": "d79a96605c4a098d25fffcc6bec2ef5546028444e326f59f57c5926a80702575"
     },
     {
       "path": "src/core/storage.test.ts",
@@ -1324,8 +1324,8 @@
     },
     {
       "path": "src/public-rc1/faucet-admission.test.ts",
-      "bytes": 6049,
-      "sha256": "8aa0b2030392ee7682734384bdcea5833e88b8cb32ab79f24a175fd104defcb1"
+      "bytes": 8386,
+      "sha256": "c542225feaed120b533bfda696dea3df67ece7bd2cd1d674fe4c7f192cb20504"
     },
     {
       "path": "src/public-rc1/faucet-admission.ts",
@@ -1349,13 +1349,13 @@
     },
     {
       "path": "src/public-rc1/funding.ts",
-      "bytes": 18909,
-      "sha256": "b8d8e4f37a6c27171cbb1dd4a6656da89692a69ce9990618fe828154babc66b3"
+      "bytes": 20953,
+      "sha256": "f6301dfcbba71a8b05bc40d67b2c53ddd2178a1c2173bb0cf36277fc800bbb28"
     },
     {
       "path": "src/public-rc1/http.ts",
-      "bytes": 3116,
-      "sha256": "17b8f3985dbc2fd3bcd41988794c0db5d294ce8f64e3d6b0b5e0a659c3746d28"
+      "bytes": 3169,
+      "sha256": "2d42f715d833a72c95e2476814f9bb092bca12af4fcb389f64a349fdbaada24d"
     },
     {
       "path": "src/public-rc1/preflight.ts",

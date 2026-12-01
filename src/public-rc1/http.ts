@@ -20,7 +20,7 @@ export function retryAfterMs(value:string|null,now=Date.now()):number {
   const delay=/^\d+$/.test(value)?Number(value)*1000:Date.parse(value)-now;
   return Number.isFinite(delay)?Math.max(0,Math.min(60000,delay)):1000;
 }
-export async function publicJson<T>(url:string,init:RequestInit={},dependencies:{fetchFn?:typeof fetch;sleep?:(ms:number)=>Promise<void>;maxBytes?:number;notFound?:boolean}={}):Promise<T|null>{
+export async function publicJson<T>(url:string,init:RequestInit={},dependencies:{fetchFn?:typeof fetch;sleep?:(ms:number)=>Promise<void>;maxBytes?:number;notFound?:boolean;retryReads?:boolean}={}):Promise<T|null>{
   const u=new URL(url),faucetRoot=PUBLIC_RC1.faucet+"/";
   requirePublic(u.protocol==="https:"&&!u.username&&!u.password&&!u.hash
     && (url.startsWith(faucetRoot)||url===PUBLIC_RC1.gateway||url===PUBLIC_RC1.readiness),"public HTTP URL not pinned");
@@ -33,7 +33,7 @@ export async function publicJson<T>(url:string,init:RequestInit={},dependencies:
     if(!response.ok){
       const error=new PublicHttpError(response.status,retryAfterMs(response.headers.get("retry-after")));
       await response.body?.cancel();
-      if(isRead&&[429,503].includes(error.status)&&attempt<2){await sleep(error.retryAfterMs+Math.floor(Math.random()*250));continue;}
+      if(isRead&&dependencies.retryReads!==false&&[429,503].includes(error.status)&&attempt<2){await sleep(error.retryAfterMs+Math.floor(Math.random()*250));continue;}
       throw error;
     }
     requirePublic((response.headers.get("content-type")??"").toLowerCase().includes("application/json"),"public response is not JSON");

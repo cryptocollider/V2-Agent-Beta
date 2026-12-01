@@ -64,7 +64,7 @@ import type { BondedConfirmationService } from "../confirmations/service.js";
 import { PUBLIC_RC1, assertPublicAuth } from "../public-rc1/contract.js";
 import { assertPublicSettings, inspectOwnerJournals, acquirePublicSignerLease } from "../public-rc1/profile.js";
 import { publicPreflight } from "../public-rc1/preflight.js";
-import { ensurePublicFunding, hasUnfinishedPublicFunding } from "../public-rc1/funding.js";
+import { AwaitingBridgeReadinessError, fundPublicWalletOnStartup, hasUnfinishedPublicFunding } from "../public-rc1/funding.js";
 import { loadPublicGameRuntime } from "../public-rc1/artifacts.js";
 import type { TestnetFundingStage } from "../core/settings.js";
 
@@ -402,9 +402,10 @@ async function main(): Promise<void> {
         wallet,
         onProgress: recordProgress,
       };
-      if(publicFujiRequested)await ensurePublicFunding({...fundingParameters,acceptScopedFaucet:hasFlag("--accept-public-testnet-faucet"),onProgress:async progress=>{
+      if(publicFujiRequested)await fundPublicWalletOnStartup({...fundingParameters,acceptScopedFaucet:hasFlag("--accept-public-testnet-faucet"),onProgress:async progress=>{
         const raw=progress.stage;
-        const stage:TestnetFundingStage=raw==="COMPLETE"?"COMPLETE":raw==="AWAITING_FAUCET_SETUP"?"AWAITING_FAUCET_SETUP":raw==="HOLD"?"AMBIGUOUS"
+        if(raw==="AWAITING_BRIDGE_READINESS")console.log("[fuji-auto-fund] Waiting for the public bridge. Checking readiness for up to 10 minutes. Original funding progress is saved.");
+        const stage:TestnetFundingStage=raw==="COMPLETE"?"COMPLETE":raw==="AWAITING_BRIDGE_READINESS"?"AWAITING_BRIDGE_READINESS":raw==="AWAITING_FAUCET_SETUP"?"AWAITING_FAUCET_SETUP":raw==="HOLD"?"AMBIGUOUS"
           :raw.startsWith("APPROVAL")?"APPROVAL_PENDING":raw.startsWith("DEPOSIT")?"DEPOSIT_PENDING":raw==="COLLIDER_CREDIT_PENDING"?"COLLIDER_CREDIT_PENDING":"CLAIM_PENDING";
         await recordProgress({...progress,stage});}});
       else await ensureFujiTestnetFunding(fundingParameters);
@@ -668,6 +669,6 @@ async function main(): Promise<void> {
 }
 
 main().finally(async()=>{await monitorBridgeBank?.close();await stopForecastPublication?.();await releasePublicSignerLease?.();}).catch((err) => {
-  console.error(err);
+  console.error(err instanceof AwaitingBridgeReadinessError ? err.message : err);
   process.exit(1);
 });

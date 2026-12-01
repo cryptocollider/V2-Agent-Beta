@@ -9,7 +9,7 @@ import { JsonRpcClient } from "../core/rpc.js";
 import { CUSTODY, ERC20, readBool, readUint, type StoredEvmTransaction, type FujiTestnetFundingResult } from "../core/fuji-testnet-funding.js";
 import { PUBLIC_RC1, GRANT_POLICY, FAUCET_SCOPE, POLICY_SHA256, assertPublicAuth, assertPublicReadiness, assertPublicScope, requirePublic } from "./contract.js";
 import { assertPublicSettings } from "./profile.js";
-import { AwaitingFaucetSetupError, publicJson } from "./http.js";
+import { AwaitingFaucetSetupError, PublicHttpError, publicJson } from "./http.js";
 import { FAUCET_ADMISSION_HEADERS, readFaucetAdmission } from "./faucet-admission.js";
 import { finalizedReceipt, signPublicOperation, verifyDepositEvent, verifyGrantLeg, verifyPublicStored, type RpcCaller } from "./receipts.js";
 
@@ -20,6 +20,12 @@ type Journal={schema:typeof SCHEMA;scope:typeof FAUCET_SCOPE;wallet:string;stage
   challengeRequestedAt?:string;challenge?:{nonce:string;expiresAt:number;messageHash:string};claimAttemptedAt?:string;claim?:any;
   approval?:StoredEvmTransaction;deposit?:StoredEvmTransaction;depositReceipt?:{hash:string;blockHash:string};error?:string};
 export type PublicFundingDependencies={fetchFn?:typeof fetch;evmRpc?:RpcCaller;colliderRpc?:RpcCaller;sleep?:(ms:number)=>Promise<void>;now?:()=>Date;checkpoint?:(stage:string)=>Promise<void>};
+export class AwaitingBridgeReadinessError extends Error {
+  constructor(readonly operation:string,readonly retryAfterMs:number){
+    super("Public bridge readiness returned HTTP 503 before "+operation+". Keep this wallet and data directory. Run the same start command to continue funding.");
+    this.name="AwaitingBridgeReadinessError";
+  }
+}
 export async function publicAtomicJson(file:string,value:unknown):Promise<void>{
   await mkdir(path.dirname(file),{recursive:true});const temporary=file+".tmp-"+process.pid+"-"+Date.now()+"-"+Math.random().toString(16).slice(2);
   const handle=await open(temporary,"wx",0o600);try{await handle.writeFile(JSON.stringify(value,null,2));await handle.sync();}finally{await handle.close();}await rename(temporary,file);
@@ -81,10 +87,17 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
     await params.onProgress?.({stage,detail:stage==="AWAITING_FAUCET_SETUP"?"awaiting_faucet_setup":stage==="FAUCET_ADMISSION_CHECKED"?journal?.faucetAdmission?.warning??null:null,updatedAt:now().toISOString(),error:journal?.error??null,depositTx:journal?.deposit?.txHash??null});await d.checkpoint?.(stage);};
   const balance=async()=>{const values=await native.call<Record<string,string>>("colliderV2.getBalances",[wallet.userId]);return String(values[PUBLIC_RC1.clc]??values[PUBLIC_RC1.clc.slice(2)]??"0");};
   const credit=async()=>String((await native.call<any>("colliderV2.getBridgeDepositCredit",[PUBLIC_RC1.clc,wallet.userId])).credited_cumulative_amount);
-  const readiness=async()=>assertPublicReadiness(await http(PUBLIC_RC1.readiness),now().getTime());
+  const readiness=async(operation:string)=>{
+    try{assertPublicReadiness(await http(PUBLIC_RC1.readiness),now().getTime());}
+    catch(error){
+      if(error instanceof PublicHttpError && error.status===503)throw new AwaitingBridgeReadinessError(operation,error.retryAfterMs);
+      throw error;
+    }
+  };
   try{
     journal=await load(file) as Journal|null;
     if(journal){requirePublic(journal.schema===SCHEMA&&journal.wallet===wallet.address.toLowerCase(),"journal schema/wallet mismatch");assertPublicScope(journal.scope);}
+    if(journal)delete journal.error;
     for(const name of ["rc1-intent-state.json","rc1-points-conversion-state.json","rc1-withdrawal-state.json","public-cancellation-state.json"]){const other=await load(path.join(dataDir,name));requirePublic(!other?.pending,"pending native operation blocks new funding");}
     assertPublicAuth(await native.call<Rc1AuthContext>("colliderV2.getAuthContext",[wallet.userId]),wallet.userId);
     requirePublic(BigInt(await evm.call<string>("eth_chainId",[]))===43113n,"Fuji source chain mismatch");
@@ -144,10 +157,10 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
     };
     const runOperation=async(kind:"approval"|"deposit",to:string,data:string)=>{
       let stored=journal![kind];
-      if(!stored){await readiness();stored=await signPublicOperation(kind,wallet,evm,to,data,settings.publicRc1!.gasReserveWei,now);journal![kind]=stored;await persist(kind.toUpperCase()+"_SIGNED");}
+      if(!stored){await readiness(kind+" signing");stored=await signPublicOperation(kind,wallet,evm,to,data,settings.publicRc1!.gasReserveWei,now);journal![kind]=stored;await persist(kind.toUpperCase()+"_SIGNED");}
       verifyPublicStored(stored,wallet.address,to,data);
       // A prior attempt or retained receipt is evidence to READ, never permission to resend.
-      if(!stored.broadcastAttemptedAt){await readiness();await checkCode();stored.broadcastAttemptedAt=now().toISOString();stored.broadcastAttempts=1;await persist(kind.toUpperCase()+"_ATTEMPTED");
+      if(!stored.broadcastAttemptedAt){await readiness(kind+" broadcast");await checkCode();stored.broadcastAttemptedAt=now().toISOString();stored.broadcastAttempts=1;await persist(kind.toUpperCase()+"_ATTEMPTED");
         try{const hash=await evm.call<string>("eth_sendRawTransaction",[stored.rawTransaction],{retries:0});requirePublic(hash.toLowerCase()===stored.txHash.toLowerCase(),"source RPC hash differs");}
         catch{stored.broadcastError="source write response uncertain; reconcile original hash";}await persist(kind.toUpperCase()+"_RECONCILE");}
       for(let polls=0;polls<60;polls++){
@@ -158,7 +171,7 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
     };
     if(journal.approval?.broadcastAttemptedAt&&!journal.deposit)await runOperation("approval",PUBLIC_RC1.token,ERC20.encodeFunctionData("approve",[PUBLIC_RC1.custody,PUBLIC_RC1.grant]));
     if(!journal.deposit){
-      await readiness();
+      await readiness("checking the source allowance");
       const code=await evm.call<string>("eth_getCode",[PUBLIC_RC1.custody,"latest"]);
       requirePublic(/^0x(?:[0-9a-f]{2})+$/i.test(code)&&createHash("sha256").update(Buffer.from(code.slice(2),"hex")).digest("hex")===PUBLIC_RC1.custodyCodeSha256,"custody runtime code differs");
       const tokenCode=await evm.call<string>("eth_getCode",[PUBLIC_RC1.token,"latest"]);
@@ -180,7 +193,42 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
       requirePublic(BigInt(credited)<=BigInt(journal.expectedCredit)&&polls<Math.ceil(settings.testnetAutoFunding!.creditTimeoutMs/5000),"native credit pending/mismatched; preserve original deposit");
       await persist("COLLIDER_CREDIT_PENDING");await sleep(Math.max(5000,settings.testnetAutoFunding!.creditPollMs));
     }
-  }catch(error){if(journal)journal.error=error instanceof AwaitingFaucetSetupError?error.message:"funding held; original signed evidence retained";
+  }catch(error){
+    if(error instanceof AwaitingBridgeReadinessError){
+      if(journal)journal.error=error.message;
+      await persist("AWAITING_BRIDGE_READINESS");
+      throw error;
+    }
+    if(journal)journal.error=error instanceof AwaitingFaucetSetupError?error.message:"funding held; original signed evidence retained";
     await persist(error instanceof AwaitingFaucetSetupError?"AWAITING_FAUCET_SETUP":"HOLD");throw error;
   }finally{await lock.close();await rm(lockFile);}
+}
+
+/** The CLI owns the signer lease throughout this wait. Recovery always re-enters the original journal. */
+export async function fundPublicWalletOnStartup(params:Parameters<typeof ensurePublicFunding>[0]){
+  const d=params.dependencies??{}, now=()=>d.now?.().getTime()??Date.now();
+  const sleep=d.sleep??(ms=>new Promise<void>(resolve=>setTimeout(resolve,ms)));
+  let deadline:number|undefined;
+  for(;;){
+    try{return await ensurePublicFunding(params);}
+    catch(error){
+      if(!(error instanceof AwaitingBridgeReadinessError))throw error;
+      deadline??=now()+600_000;
+      let wait=Math.max(5000,error.retryAfterMs);
+      for(;;){
+        if(now()+wait>=deadline)throw error;
+        await sleep(wait);
+        if(now()>=deadline)throw error;
+        try{
+          const snapshot=await publicJson(PUBLIC_RC1.readiness,{}, {fetchFn:d.fetchFn,sleep,retryReads:false});
+          assertPublicReadiness(snapshot,now());
+          break;
+        }catch(pollError){
+          if(!(pollError instanceof PublicHttpError) || pollError.status!==503)throw pollError;
+          wait=Math.max(5000,pollError.retryAfterMs);
+        }
+      }
+      if(now()>=deadline)throw error;
+    }
+  }
 }

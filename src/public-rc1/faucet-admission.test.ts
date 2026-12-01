@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { PUBLIC_RC1 } from "./contract.js";
 import { DEPOSIT_QUEUE_WARNING, readFaucetAdmission } from "./faucet-admission.js";
-import { assertFaucetHealth, ensurePublicFunding, hasUnfinishedPublicFunding } from "./funding.js";
+import { assertFaucetHealth, AwaitingBridgeReadinessError, ensurePublicFunding, fundPublicWalletOnStartup, hasUnfinishedPublicFunding } from "./funding.js";
 import { fundingFixture } from "./fixtures.test-support.js";
 import { publicJson } from "./http.js";
 import vectors from "./fixtures/faucet-v4-r03.json" with { type: "json" };
@@ -76,6 +76,52 @@ test("a positive wallet balance cannot complete an outstanding grant journal bef
   assert.equal(await open(), false);
   assert.equal(f.state.claimWrites, 1);
   assert.equal(f.state.sourceWrites.length, 2);
+});
+
+for(const boundary of ["APPROVAL_CONFIRMED","DEPOSIT_SIGNED"]){
+  test("startup waits out bridge 503 at "+boundary+" and completes the original deposit",async t=>{
+    const f=await fundingFixture(t);
+    let armed=true,waiting=false;
+    const signed:string[]=[];
+    f.dependencies.checkpoint=async stage=>{
+      if(stage==="APPROVAL_SIGNED" || stage==="DEPOSIT_SIGNED")signed.push(stage);
+      if(armed && stage===boundary){armed=false;f.state.depositQueued=true;}
+      if(stage==="AWAITING_BRIDGE_READINESS"){waiting=true;assert.equal(f.state.sourceWrites.length,1);}
+    };
+    f.dependencies.sleep=async ms=>{
+      if(waiting && ms>=5000)f.state.depositQueued=false;
+    };
+    const result=await fundPublicWalletOnStartup({settings:f.settings,wallet:f.wallet,dataDir:f.dir,dependencies:f.dependencies});
+    assert.ok(waiting);
+    assert.equal(result.colliderCredit,PUBLIC_RC1.grant);
+    assert.equal(f.state.claimWrites,1);
+    assert.equal(f.state.challenges,1);
+    assert.deepEqual(signed,["APPROVAL_SIGNED","DEPOSIT_SIGNED"]);
+    assert.equal(new Set(f.state.sourceWrites).size,2);
+    assert.equal(f.state.sourceWrites.length,2);
+  });
+}
+
+test("persistent bridge 503 leaves the original approved grant recoverable",async t=>{
+  const f=await fundingFixture(t);
+  const start=f.dependencies.now!().getTime();
+  let elapsed=0,waiting=false;
+  f.dependencies.now=()=>new Date(start+elapsed);
+  f.dependencies.checkpoint=async stage=>{
+    if(stage==="APPROVAL_CONFIRMED")f.state.depositQueued=true;
+    if(stage==="AWAITING_BRIDGE_READINESS")waiting=true;
+  };
+  f.dependencies.sleep=async ms=>{if(waiting)elapsed+=ms;};
+  const run=()=>fundPublicWalletOnStartup({settings:f.settings,wallet:f.wallet,dataDir:f.dir,dependencies:f.dependencies});
+  await assert.rejects(run(),(e:unknown)=>e instanceof AwaitingBridgeReadinessError && e.operation==="deposit signing");
+  assert.equal(f.state.sourceWrites.length,1);
+  assert.equal(f.state.claimWrites,1);
+  assert.ok(elapsed>=590000 && elapsed<615000);
+  f.dependencies.now=()=>new Date(start);
+  f.dependencies.checkpoint=undefined;f.state.depositQueued=false;
+  assert.equal((await run()).colliderCredit,PUBLIC_RC1.grant);
+  assert.equal(f.state.claimWrites,1);
+  assert.equal(f.state.sourceWrites.length,2);
 });
 
 test("unavailable nonce-allocating challenge GET is issued once", async () => {
