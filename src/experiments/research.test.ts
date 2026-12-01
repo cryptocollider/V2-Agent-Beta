@@ -6,3 +6,16 @@ test('joined research evidence leaves pending unknown and gates confidence on bo
 test('research memory survives a fresh load and malformed memory is never silently reset',async t=>{const dir=await mkdtemp(path.join(tmpdir(),'agent-research-'));t.after(()=>rm(dir,{recursive:true,force:true}));const a=compileResearchDecision(args(payload()));await saveResearchBook(dir,a.book);assert.deepEqual(await loadResearchBook(dir),a.book);await writeFile(path.join(dir,'manager-research-notebook.json'),'bad');await assert.rejects(loadResearchBook(dir));});
 test('a hypothesis retains supplied control definitions across later board previews for repeat experiments',()=>{const a=compileResearchDecision(args(payload()));assert.equal(a.book.hypotheses[0].approvedControls?.[0].candidateHash,'abc');const old=a.book.hypotheses[0].approvedControls??[];const next=compileResearchDecision({...args(payload(),1),book:a.book,candidates:[{...c,candidateHash:'different',angleDeg:20},...old]});assert.equal(next.episode.hypothesisId,a.episode.hypothesisId);assert.ok(next.book.hypotheses[0].approvedControls?.some(c=>c.candidateHash==='abc'));});
 test('research holds a hypothesis for evidence and creates a new unique ID after skipped pilot blocks',async()=>{const{activeResearchHypothesisId}=await import('./research.js');const book=emptyResearchBook();book.hypotheses=[{id:'run-h3',statement:'test',metric:'netClc',expectedEffect:'increase',confidence:.5,assessment:'waiting',createdRound:20}];book.episodes=Array.from({length:6},(_,round)=>({round,policyId:'p'+round,hypothesisId:'run-h3',arm:round%2?'treatment':'control',requested:1,reason:'test',searchMultiplier:1,novelControls:0,createdAt:'now'}));assert.equal(activeResearchHypothesisId(book,'run',[],[]),'run-h3');book.episodes=[...book.episodes,...book.episodes.map(e=>({...e,round:e.round+6,policyId:e.policyId+'b'}))];assert.equal(activeResearchHypothesisId(book,'run',[],[]),'run-h4');});
+
+test('a new run keeps memory while taking its own round zero and paired activity', () => {
+  const first = compileResearchDecision(args(payload()));
+  const secondArgs = { ...args({ ...payload(), throwsNextWindow: 1, searchMultiplier: 2 }), book: first.book, runId: 'another-run' };
+  const second = compileResearchDecision(secondArgs);
+  assert.equal(second.episode.requested, 1);
+  assert.equal(second.episode.searchMultiplier, 2);
+  assert.equal(second.book.episodes.length, 2);
+  assert.throws(() => compileResearchDecision({ ...secondArgs, book: second.book }), /already recorded/);
+  const pair = compileResearchDecision({ ...secondArgs, round: 1, book: second.book, payload: payload() });
+  assert.equal(pair.episode.requested, 1);
+  assert.equal(pair.episode.searchMultiplier, 2);
+});

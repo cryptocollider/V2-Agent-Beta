@@ -1,10 +1,10 @@
 {
   "schema": "agent1.rc1.source-validation.v1",
   "status": "passed",
-  "sourceFingerprintSha256": "a78321be9871a1cb9bbdcd88d196caf533b647dc051ac4aaecee2680e7a9b4de",
+  "sourceFingerprintSha256": "31de37e572ffc0cb2aaf5360dc70f5ce3ac318c7355086f7b117b90861bd901a",
   "version": "0.2.0-rc1.1",
   "seedVersion": "2026-11-13.research.v2",
-  "checkedAt": "2026-12-01T08:06:59.536Z",
+  "checkedAt": "2026-12-01T08:34:49.937Z",
   "scope": "Public Fuji faucet v4, manager decision replay, per-profile research models and public guides",
   "platform": "win32",
   "cleanChecks": {
@@ -15,7 +15,7 @@
     "tests": [
       {
         "node": "v24.21.0",
-        "passed": 356,
+        "passed": 357,
         "failed": 0
       }
     ]
