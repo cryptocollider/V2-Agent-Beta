@@ -1,0 +1,64 @@
+name: Agent1 MCP
+on:
+  pull_request:
+    paths: ['plugins/arena-mcp/**', 'src/collider/**', 'src/core/rpc.ts', '.github/workflows/agent1-mcp.yml']
+  push:
+    branches: [main]
+    paths: ['plugins/arena-mcp/**', 'src/collider/**', 'src/core/rpc.ts', '.github/workflows/agent1-mcp.yml']
+    tags: ['agent1-mcp-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix plugins/arena-mcp --no-audit --no-fund
+      - run: npm run build --prefix plugins/arena-mcp
+      - run: node plugins/arena-mcp/bundle.mjs
+      - run: npm test --prefix plugins/arena-mcp
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/agent1-mcp-v')
+        with:
+          name: agent1-mcp-registry
+          path: |
+            plugins/arena-mcp/dist/collider-agent1.mcpb
+            plugins/arena-mcp/dist/server.json
+  publish:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/agent1-mcp-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: agent1-mcp-registry
+      - name: Verify version and bundle
+        run: |
+          test "$GITHUB_REF_NAME" = "agent1-mcp-v$(jq -r .version server.json)"
+          echo "$(jq -r '.packages[0].fileSha256' server.json)  collider-agent1.mcpb" | sha256sum -c -
+      - name: Upload immutable release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir existing
+            cmp existing/collider-agent1.mcpb collider-agent1.mcpb
+            cmp existing/server.json server.json
+          else
+            gh release create "$GITHUB_REF_NAME" collider-agent1.mcpb server.json --repo "$GITHUB_REPOSITORY" --verify-tag --title "Collider Agent1 MCP $(jq -r .version server.json)" --notes "MCP stdio bundle for predictive calibration on public Fuji RC1."
+          fi
+      - name: Submit to the official MCP Registry
+        run: |
+          curl --fail --location --silent --show-error -o publisher.tar.gz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz
+          echo "ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  publisher.tar.gz" | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

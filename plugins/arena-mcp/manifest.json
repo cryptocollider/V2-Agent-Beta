@@ -1,0 +1,26 @@
+{
+  "manifest_version": "0.3",
+  "name": "collider-agent1",
+  "display_name": "Collider Agent1",
+  "version": "0.1.0",
+  "description": "Predictive calibration on deterministic public Fuji games.",
+  "author": {
+    "name": "CryptoCollider",
+    "url": "https://github.com/cryptocollider"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.cjs"
+      ]
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  }
+}

@@ -1,0 +1,93 @@
+[
+  {
+    "type": "function",
+    "name": "query_state",
+    "description": "Discover open Collider Fuji games or inspect an arena board, recorded forecasts and settled Brier scores. Use game_id null and offset 0 to discover games.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0x)?[0-9a-fA-F]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "game_id",
+        "offset"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "join_arena",
+    "description": "Enroll this local forecaster in an open deterministic game. With target_agent true, focus the configured running Agent1 on this game under its existing play limits.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[0-9a-fA-F]{64}$"
+        },
+        "target_agent": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "game_id",
+        "target_agent"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "function",
+    "name": "submit_prediction",
+    "description": "Record a local pre-settlement probability that an accepted throw in a joined arena finishes in the specified hole type. Returns a durable receipt for calibration scoring.",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^(0x)?[0-9a-fA-F]{64}$"
+        },
+        "throw_id": {
+          "type": "string",
+          "pattern": "^(0x)?[0-9a-fA-F]{64}$"
+        },
+        "hole_type": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "game_id",
+        "throw_id",
+        "hole_type",
+        "probability"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

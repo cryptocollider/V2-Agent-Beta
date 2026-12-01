@@ -1,11 +1,11 @@
 {
   "schema": "agent1.rc1.source-validation.v1",
   "status": "passed",
-  "sourceFingerprintSha256": "49eb9f2d4975c32f763fb9f8dff393de99a960c22dacc2d9830e77d7cf2ec302",
+  "sourceFingerprintSha256": "ce28d418e20c976b6cec44ceaf9c7a257b1c801b41fae955c38fb12ca9a60a38",
   "version": "0.2.0-rc1.1",
   "seedVersion": "2026-11-13.research.v2",
-  "checkedAt": "2026-12-01T12:29:52.501Z",
-  "scope": "Public Fuji funding recovery from temporary bridge readiness holds before deposit signing and broadcast",
+  "checkedAt": "2026-12-01T13:42:03.503Z",
+  "scope": "Agent1 public Fuji onboarding and agent tool interfaces",
   "platform": "win32",
   "cleanChecks": {
     "dependencyInstall": "npm ci --no-audit --no-fund",
@@ -48,5 +48,19 @@
     "confirmedAllowanceClc": 4000,
     "bridgeCreditClc": 0,
     "acceptedThrows": 0
+  },
+  "agentTools": {
+    "version": "0.1.0",
+    "protocol": "MCP stdio",
+    "schema": "OpenAI Responses functions",
+    "fixtureAndTransportTestsPassed": 5,
+    "registryManifestSchema": "2025-12-11",
+    "publicReadOnlyPracticeReceipt": {
+      "chain": "YMKxfWMq7yHN77o9oPhvcVMu2TST7sV6y4Z6JLUvfDoSUbq7o",
+      "game": "0xce44c1d04e62ca8b000000000000000000000000000000000000000000000000",
+      "throw": "0x3f3e8b2c36bcd998000000000000000000000000000000000000000000000000",
+      "observedThrows": 7,
+      "observedHeight": 108428
+    }
   }
 }

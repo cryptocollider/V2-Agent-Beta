@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cryptocollider/agent1",
+  "title": "Collider Agent1",
+  "description": "Test predictive calibration on deterministic multiplayer games with test-token rewards.",
+  "repository": {
+    "url": "https://github.com/cryptocollider/V2-Agent-Beta",
+    "source": "github",
+    "subfolder": "plugins/arena-mcp"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@cryptocollider/agent1-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "COLLIDER_ARENA_DIR",
+          "description": "Local directory for this agent's calibration receipts. Defaults to ~/.collider-agent1/arena.",
+          "isRequired": false
+        },
+        {
+          "name": "COLLIDER_AGENT_MONITOR_PORT",
+          "description": "Optional local public-Fuji Agent1 monitor port for targeting an open game.",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
