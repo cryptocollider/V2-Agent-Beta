@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { PUBLIC_RC1 } from "./contract.js";
-import { DEPOSIT_QUEUE_WARNING, readFaucetAdmission } from "./faucet-admission.js";
+import { DEPOSIT_QUEUE_WARNING, readFaucetAdmission, readPublicDepositAdmission } from "./faucet-admission.js";
 import { assertFaucetHealth, AwaitingBridgeReadinessError, ensurePublicFunding, fundPublicWalletOnStartup, hasUnfinishedPublicFunding } from "./funding.js";
 import { fundingFixture } from "./fixtures.test-support.js";
 import { publicJson } from "./http.js";
@@ -40,23 +40,58 @@ for (const vector of vectors.fixtures) {
   });
 }
 
-test("queued external grant waits for full readiness before source signing and resumes from its original claim", async t => {
+test("public Fuji submits a queue-admitted deposit once and waits for exact native credit", async t => {
   const f = await fundingFixture(t);
   f.state.depositQueued = true;
+  f.state.creditLag = true;
   const details: (string | null)[] = [];
   const run = () => ensurePublicFunding({ settings: f.settings, wallet: f.wallet, dataDir: f.dir,
-    dependencies: f.dependencies, onProgress: row => { if (row.stage === "FAUCET_ADMISSION_CHECKED") details.push(row.detail); } });
-  await assert.rejects(run());
-  assert.deepEqual(details, [DEPOSIT_QUEUE_WARNING]);
-  assert.equal(f.state.claimWrites, 1);
-  assert.equal(f.state.sourceWrites.length, 0);
-  assert.ok(!f.state.calls.includes("eth_getTransactionCount"));
-  f.state.depositQueued = false;
+    dependencies: f.dependencies, onProgress: row => {
+      if (row.stage === "DEPOSIT_ATTEMPTED") details.push(row.detail);
+      if (row.stage === "COLLIDER_CREDIT_PENDING") {
+        assert.equal(f.state.sourceWrites.length, 2);
+        f.state.creditLag = false;
+      }
+    } });
   const completed = await run();
+  assert.deepEqual(details, [DEPOSIT_QUEUE_WARNING]);
   assert.equal(completed.colliderCredit, PUBLIC_RC1.grant);
+  await run();
   assert.equal(f.state.challenges, 1);
   assert.equal(f.state.claimWrites, 1);
   assert.equal(f.state.sourceWrites.length, 2);
+});
+
+test("deposit admission enforces freshness, route, queue warning and explicit submission permission",async()=>{
+  const sample=vectors.fixtures.find(vector=>vector.name==="queueable-deposit")!;
+  const check=(body:unknown)=>readPublicDepositAdmission(async()=>new Response(JSON.stringify(body),{
+    status:503,headers:{"content-type":"application/json"},
+  }),()=>sample.fixtureNowMs);
+  const body=sample.readiness.body;
+  assert.equal((await check(body)).warning,DEPOSIT_QUEUE_WARNING);
+  await assert.rejects(check({...body,expiresAtMs:sample.fixtureNowMs}));
+  await assert.rejects(check({...body,scope:{...body.scope,evmChainId:1}}));
+  for(const change of [{canSubmit:false},{warning:null},{status:"blocked"}]){
+    await assert.rejects(check({...body,operations:{...body.operations,deposits:{...body.operations!.deposits,...change}}}));
+  }
+  const withdrawalReason="Withdrawal operator or attestor inactive";
+  const ownDeposit={...body,withdrawalIndexHeight:null,withdrawalIndexStateHash:null,withdrawalIndexCaughtUp:false,
+    operations:{...body.operations,withdrawals:{ready:false,canSubmit:false,status:"blocked",reasons:[withdrawalReason],warning:null}},
+    reasons:[...body.reasons,`withdrawals: ${withdrawalReason}`]};
+  assert.equal((await check(ownDeposit)).warning,DEPOSIT_QUEUE_WARNING);
+});
+
+test("startup retries a temporary faucet health hold before allocating its one challenge",async t=>{
+  const f=await fundingFixture(t);
+  f.state.healthUnavailable=true;
+  f.dependencies.sleep=async()=>{
+    assert.equal(f.state.challenges+f.state.claimWrites+f.state.sourceWrites.length,0);
+    f.state.healthUnavailable=false;
+  };
+  const result=await fundPublicWalletOnStartup({settings:f.settings,wallet:f.wallet,dataDir:f.dir,dependencies:f.dependencies});
+  assert.equal(result.colliderCredit,PUBLIC_RC1.grant);
+  assert.equal(f.state.challenges,1);
+  assert.equal(f.state.claimWrites,1);
 });
 
 test("a positive wallet balance cannot complete an outstanding grant journal before the original credit arrives", async t => {
@@ -85,11 +120,11 @@ for(const boundary of ["APPROVAL_CONFIRMED","DEPOSIT_SIGNED"]){
     const signed:string[]=[];
     f.dependencies.checkpoint=async stage=>{
       if(stage==="APPROVAL_SIGNED" || stage==="DEPOSIT_SIGNED")signed.push(stage);
-      if(armed && stage===boundary){armed=false;f.state.depositQueued=true;}
+      if(armed && stage===boundary){armed=false;f.state.readinessHeld=true;}
       if(stage==="AWAITING_BRIDGE_READINESS"){waiting=true;assert.equal(f.state.sourceWrites.length,1);}
     };
     f.dependencies.sleep=async ms=>{
-      if(waiting && ms>=5000)f.state.depositQueued=false;
+      if(waiting && ms>=5000)f.state.readinessHeld=false;
     };
     const result=await fundPublicWalletOnStartup({settings:f.settings,wallet:f.wallet,dataDir:f.dir,dependencies:f.dependencies});
     assert.ok(waiting);
@@ -108,7 +143,7 @@ test("persistent bridge 503 leaves the original approved grant recoverable",asyn
   let elapsed=0,waiting=false;
   f.dependencies.now=()=>new Date(start+elapsed);
   f.dependencies.checkpoint=async stage=>{
-    if(stage==="APPROVAL_CONFIRMED")f.state.depositQueued=true;
+    if(stage==="APPROVAL_CONFIRMED")f.state.readinessHeld=true;
     if(stage==="AWAITING_BRIDGE_READINESS")waiting=true;
   };
   f.dependencies.sleep=async ms=>{if(waiting)elapsed+=ms;};
@@ -118,7 +153,7 @@ test("persistent bridge 503 leaves the original approved grant recoverable",asyn
   assert.equal(f.state.claimWrites,1);
   assert.ok(elapsed>=590000 && elapsed<615000);
   f.dependencies.now=()=>new Date(start);
-  f.dependencies.checkpoint=undefined;f.state.depositQueued=false;
+  f.dependencies.checkpoint=undefined;f.state.readinessHeld=false;
   assert.equal((await run()).colliderCredit,PUBLIC_RC1.grant);
   assert.equal(f.state.claimWrites,1);
   assert.equal(f.state.sourceWrites.length,2);

@@ -7,10 +7,10 @@ import type { AgentSettings } from "../core/settings.js";
 import type { Rc1AuthContext } from "../collider/types.js";
 import { JsonRpcClient } from "../core/rpc.js";
 import { CUSTODY, ERC20, readBool, readUint, type StoredEvmTransaction, type FujiTestnetFundingResult } from "../core/fuji-testnet-funding.js";
-import { PUBLIC_RC1, GRANT_POLICY, FAUCET_SCOPE, POLICY_SHA256, assertPublicAuth, assertPublicReadiness, assertPublicScope, requirePublic } from "./contract.js";
+import { PUBLIC_RC1, GRANT_POLICY, FAUCET_SCOPE, POLICY_SHA256, assertPublicAuth, assertPublicScope, requirePublic } from "./contract.js";
 import { assertPublicSettings } from "./profile.js";
 import { AwaitingFaucetSetupError, PublicHttpError, publicJson } from "./http.js";
-import { FAUCET_ADMISSION_HEADERS, readFaucetAdmission } from "./faucet-admission.js";
+import { FAUCET_ADMISSION_HEADERS, readFaucetAdmission, readPublicDepositAdmission } from "./faucet-admission.js";
 import { finalizedReceipt, signPublicOperation, verifyDepositEvent, verifyGrantLeg, verifyPublicStored, type RpcCaller } from "./receipts.js";
 
 const SCHEMA="collider.agent1.public-funding.v1";
@@ -25,6 +25,9 @@ export class AwaitingBridgeReadinessError extends Error {
     super("Public bridge readiness returned HTTP 503 before "+operation+". Keep this wallet and data directory. Run the same start command to continue funding.");
     this.name="AwaitingBridgeReadinessError";
   }
+}
+class AwaitingPublicFaucetHealthError extends AwaitingFaucetSetupError {
+  constructor(readonly retryAfterMs:number){super("public test faucet temporarily unavailable");}
 }
 export async function publicAtomicJson(file:string,value:unknown):Promise<void>{
   await mkdir(path.dirname(file),{recursive:true});const temporary=file+".tmp-"+process.pid+"-"+Date.now()+"-"+Math.random().toString(16).slice(2);
@@ -83,12 +86,15 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
   await mkdir(dataDir,{recursive:true});const file=path.join(dataDir,"public-testnet-funding-state.json"),lockFile=file+".lock";
   let lock;try{lock=await open(lockFile,"wx",0o600);await lock.writeFile(String(process.pid));}catch{throw Error("public_rc1_hold: funding lease held; reconcile without clearing it");}
   let journal:Journal|null=null;
+  let depositWarning:string|null=null;
   const persist=async(stage:string)=>{if(journal){journal.stage=stage;journal.updatedAt=now().toISOString();await publicAtomicJson(file,journal);}
-    await params.onProgress?.({stage,detail:stage==="AWAITING_FAUCET_SETUP"?"awaiting_faucet_setup":stage==="FAUCET_ADMISSION_CHECKED"?journal?.faucetAdmission?.warning??null:null,updatedAt:now().toISOString(),error:journal?.error??null,depositTx:journal?.deposit?.txHash??null});await d.checkpoint?.(stage);};
+    const detail=stage==="AWAITING_FAUCET_SETUP"?"awaiting_faucet_setup":stage==="FAUCET_ADMISSION_CHECKED"?journal?.faucetAdmission?.warning??null
+      :stage.startsWith("DEPOSIT_")?depositWarning:stage==="COLLIDER_CREDIT_PENDING"?"Waiting for the exact deposit credit on Collider.":null;
+    await params.onProgress?.({stage,detail,updatedAt:now().toISOString(),error:journal?.error??null,depositTx:journal?.deposit?.txHash??null});await d.checkpoint?.(stage);};
   const balance=async()=>{const values=await native.call<Record<string,string>>("colliderV2.getBalances",[wallet.userId]);return String(values[PUBLIC_RC1.clc]??values[PUBLIC_RC1.clc.slice(2)]??"0");};
   const credit=async()=>String((await native.call<any>("colliderV2.getBridgeDepositCredit",[PUBLIC_RC1.clc,wallet.userId])).credited_cumulative_amount);
   const readiness=async(operation:string)=>{
-    try{assertPublicReadiness(await http(PUBLIC_RC1.readiness),now().getTime());}
+    try{depositWarning=(await readPublicDepositAdmission(d.fetchFn,()=>now().getTime())).warning;}
     catch(error){
       if(error instanceof PublicHttpError && error.status===503)throw new AwaitingBridgeReadinessError(operation,error.retryAfterMs);
       throw error;
@@ -124,7 +130,8 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
         let admission;
         try {
           admission=await readFaucetAdmission({fetchFn:d.fetchFn,now:()=>now().getTime(),assertFaucetHealth});
-        } catch {
+        } catch (error) {
+          if(error instanceof PublicHttpError && error.status===503)throw new AwaitingPublicFaucetHealthError(error.retryAfterMs);
           throw new AwaitingFaucetSetupError("external wallet grant admission unavailable or invalid");
         }
         journal.faucetAdmission={version:"v4",depositStatus:admission.depositStatus,warning:admission.warning};
@@ -212,16 +219,16 @@ export async function fundPublicWalletOnStartup(params:Parameters<typeof ensureP
   for(;;){
     try{return await ensurePublicFunding(params);}
     catch(error){
-      if(!(error instanceof AwaitingBridgeReadinessError))throw error;
+      if(!(error instanceof AwaitingBridgeReadinessError || error instanceof AwaitingPublicFaucetHealthError))throw error;
       deadline??=now()+600_000;
       let wait=Math.max(5000,error.retryAfterMs);
       for(;;){
         if(now()+wait>=deadline)throw error;
         await sleep(wait);
         if(now()>=deadline)throw error;
+        if(error instanceof AwaitingPublicFaucetHealthError)break;
         try{
-          const snapshot=await publicJson(PUBLIC_RC1.readiness,{}, {fetchFn:d.fetchFn,sleep,retryReads:false});
-          assertPublicReadiness(snapshot,now());
+          await readPublicDepositAdmission(d.fetchFn,now);
           break;
         }catch(pollError){
           if(!(pollError instanceof PublicHttpError) || pollError.status!==503)throw pollError;

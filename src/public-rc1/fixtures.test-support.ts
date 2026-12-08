@@ -101,7 +101,7 @@ export async function fundingFixture(t:{after:(fn:()=>Promise<unknown>)=>unknown
     }
     const sample=admissionFixtures.fixtures.find(row=>row.name===(state.depositQueued?"queueable-deposit":"ready"))!;
     const times={checkedAtMs:now().getTime()-1000,expiresAtMs:now().getTime()+19000};
-    if(url===P.readiness)return response(sample.readiness.httpStatus,state.readinessHeld?{ready:false}:{...sample.readiness.body,...times});
+    if(url===P.readiness)return state.readinessHeld?response(503,{ready:false}):response(sample.readiness.httpStatus,{...sample.readiness.body,...times});
     if(url.endsWith("/healthz"))return state.healthUnavailable?response(503,{}):response(200,{...sample.health.body,
       readiness_checked_at_ms:times.checkedAtMs,readiness_expires_at_ms:times.expiresAtMs});
     if(url.includes("/v1/claims/"))return state.claimUnavailable?response(503,{}):state.claim?response(200,grant()):response(404,{});

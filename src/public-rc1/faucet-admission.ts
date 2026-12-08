@@ -1,5 +1,6 @@
 // Adapted from review revision r03 of the Collider faucet admission v4 reader.
 import { PUBLIC_RC1, PUBLIC_ASSETS } from './contract.js';
+import { PublicHttpError, retryAfterMs } from './http.js';
 
 const purpose = 'external-test-wallet-grant-only';
 export const FAUCET_ADMISSION_HEADERS = Object.freeze({
@@ -25,7 +26,7 @@ const clcAsset = PUBLIC_RC1.clc;
 const assetIds = PUBLIC_ASSETS.map(row => row.asset);
 
 type Body = Record<string, any>;
-type ResponseSample = {status: number; body: Body};
+type ResponseSample = {status: number; retryAfter: number; body: Body};
 
 function requireAdmission(condition: unknown, reason: string): asserts condition {
   if (!condition) throw new Error(`public_rc1_faucet_v4_hold: ${reason}`);
@@ -76,8 +77,11 @@ function parseAdmissionJson(bytes: Uint8Array): Body {
 async function readAdmissionJson(fetchFn: typeof fetch, url: string, statuses: number[], headers: Record<string, string>): Promise<ResponseSample> {
   const response = await fetchFn(url, { method: 'GET', headers, redirect: 'error', signal: AbortSignal.timeout(8_000) });
   const reader = response.body?.getReader();
+  const retryAfter = retryAfterMs(response.headers.get('retry-after'));
+  const validEndpoint = !response.redirected && (!response.url || response.url === url);
   try {
-    requireAdmission(!response.redirected && (!response.url || response.url === url) && statuses.includes(response.status), 'admission endpoint or HTTP status');
+    requireAdmission(validEndpoint, 'admission endpoint mismatch');
+    if (!statuses.includes(response.status)) throw new PublicHttpError(response.status, retryAfter);
     requireAdmission(response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() === 'application/json', 'JSON content type');
     requireAdmission(reader, 'empty body');
     const chunks = [];
@@ -89,7 +93,10 @@ async function readAdmissionJson(fetchFn: typeof fetch, url: string, statuses: n
       requireAdmission(length <= maximumBytes, 'response byte limit');
       chunks.push(value);
     }
-    return { status: response.status, body: parseAdmissionJson(Buffer.concat(chunks, length)) };
+    return { status: response.status, retryAfter, body: parseAdmissionJson(Buffer.concat(chunks, length)) };
+  } catch (error) {
+    if (validEndpoint && response.status === 503) throw new PublicHttpError(response.status, retryAfter);
+    throw error;
   } finally {
     await reader?.cancel().catch(() => {});
   }
@@ -154,7 +161,7 @@ function assertReadinessProof(snapshot: Body, deposits: Body, withdrawals: Body)
   }
 }
 
-function validateReadiness({ status, body }: ResponseSample, now: number) {
+function validateReadiness({ status, body }: ResponseSample, now: number, depositOnly = false) {
   requireAdmission(matches(body, {
     collectorVersion: 'v4', admissionPolicy: 'queue-with-warning-v1', mode: 'readiness_shadow',
     public_ready: false, signing_enabled: false, ready: status === 200,
@@ -169,7 +176,12 @@ function validateReadiness({ status, body }: ResponseSample, now: number) {
   const expectedReasons = [];
   for (const name of names) {
     const operation = body.operations[name];
-    assertOperation(operation, name, body);
+    if (depositOnly && name === 'withdrawals' && operation?.status === 'blocked') {
+      requireAdmission(operation.ready === false && operation.canSubmit === false && Array.isArray(operation.reasons) &&
+        operation.reasons.length > 0 && operation.reasons.every((reason: unknown) => typeof reason === 'string' && reason.length > 0), 'invalid withdrawal hold');
+    } else {
+      assertOperation(operation, name, body);
+    }
     for (const reason of operation.reasons) expectedReasons.push(`${name}: ${reason}`);
   }
   requireAdmission(body.ready === (deposits.ready && withdrawals.ready) && Array.isArray(body.reasons) &&
@@ -177,6 +189,18 @@ function validateReadiness({ status, body }: ResponseSample, now: number) {
   'inconsistent global readiness reasons');
   assertReadinessProof(body, deposits, withdrawals);
   return body;
+}
+
+/** Public Fuji source writes use deposit admission and never treat it as Collider credit. */
+export async function readPublicDepositAdmission(fetchFn = globalThis.fetch, now = Date.now) {
+  const sample = await readAdmissionJson(fetchFn, readinessUrl, [200, 503], { accept: 'application/json' });
+  try {
+    const { deposits } = validateReadiness(sample, now(), true).operations;
+    return { warning: deposits.warning as string | null };
+  } catch (error) {
+    if (sample.status === 503) throw new PublicHttpError(sample.status, sample.retryAfter);
+    throw error;
+  }
 }
 
 function validateHealth(health: Body, readiness: Body, now: number) {

@@ -1,9 +1,9 @@
 import { ColliderClient } from "../collider/client.js";
 import type { AgentSettings } from "../core/settings.js";
-import { PUBLIC_RC1, assertPublicAuth, assertPublicReadiness, requirePublic } from "./contract.js";
+import { PUBLIC_RC1, assertPublicAuth, requirePublic } from "./contract.js";
 import { assertPublicSettings, inspectOwnerJournals } from "./profile.js";
 import { assertFaucetHealth } from "./funding.js";
-import { readFaucetAdmission } from "./faucet-admission.js";
+import { readFaucetAdmission, readPublicDepositAdmission } from "./faucet-admission.js";
 import { publicJson } from "./http.js";
 import { assertGameBinding, verifyPublicArtifact } from "./artifacts.js";
 
@@ -17,7 +17,8 @@ export async function publicPreflight(settings:AgentSettings,dataDir:string=PUBL
     &&gateway.signing_enabled===true&&gateway.automatic_retries===false,"authenticated gateway capability unavailable");
   for(const method of ["prepareSignedIntent","submitSignedIntent","prepareBridgeUserWithdrawal","prepareBridgeCancellation"])
     requirePublic(gateway.client_methods?.includes("colliderV2."+method),"gateway client capability missing");
-  let depositReadiness="held";try{assertPublicReadiness(await publicJson(PUBLIC_RC1.readiness));depositReadiness="ready";}catch{/* Read/withdrawal capability is separate from new deposit readiness. */}
+  let depositReadiness="held";
+  try{depositReadiness=(await readPublicDepositAdmission()).warning ? "queued" : "ready";}catch{/* Read/withdrawal capability is separate from new deposit admission. */}
   let faucet="awaiting_faucet_setup",faucetAdmission=null;
   try {
     faucetAdmission=await readFaucetAdmission({assertFaucetHealth});
