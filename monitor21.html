@@ -1295,12 +1295,13 @@ const DEFAULT_HUMAN_FRONTEND_URL_TEMPLATE = "https://v2.cryptocollider.com:4430/
 let scoreScopeState = { mode:"all_data", startTs:null, endTs:null, previousGames:null, targetThrows:null, exclusive:false, label:"All Data" };
 let hpsLensViewMode = "raw";
 let localBaselineState = { active:false, startTs:null, targetThrows:24, label:"Local Baseline" };
-const MANAGER_LLM_PROVIDER_IDS = ["codex","venice","openai","openrouter","google","anthropic","ollama","huggingface","local"];
+const MANAGER_LLM_PROVIDER_IDS = ["codex","venice","openai","openrouter","surplusai","google","anthropic","ollama","huggingface","local"];
 const MANAGER_LLM_PROVIDER_LABELS = {
   codex: "Codex (ChatGPT sign-in)",
   venice: "Venice",
   openai: "OpenAI-compatible",
   openrouter: "OpenRouter",
+  surplusai: "Surplus Intelligence",
   google: "Google Gemini",
   anthropic: "Claude / Anthropic",
   ollama: "Ollama",
@@ -1957,7 +1958,7 @@ function renderManagerDock(){
         ? { tone: 'ok', text: llmState.lastSummary }
         : null;
 
-  const connectionProviders = ['venice','openrouter',activeProvider === 'openai' ? 'openai' : 'local','ollama'];
+  const connectionProviders = ['venice','openrouter','surplusai',activeProvider === 'openai' ? 'openai' : 'local','ollama'];
   if(llmState?.config?.providers?.codex)connectionProviders.unshift('codex');
   if (!connectionProviders.includes(activeProvider)) connectionProviders.push(activeProvider);
   const providerOptions = connectionProviders.map((providerId) => `<option value="${providerId}" ${providerId === activeProvider ? 'selected' : ''}>${esc(MANAGER_LLM_PROVIDER_LABELS[providerId] || providerId)}</option>`).join('');
@@ -2062,7 +2063,7 @@ function renderManagerDock(){
             <label class="manager-field"><span>Provider State</span><select data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="enabled">${enabledOptions}</select></label>
             <div class="manager-field"><span>Saved Key</span><div class="manager-dock-note">${esc(connectionNote)}</div></div>
             <label class="manager-field full"><span>Model</span><input type="text" value="${escAttr(draftProvider.model || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="model" placeholder="model id"></label>
-            <label class="manager-field full"><span>Chat endpoint URL</span><input type="text" value="${escAttr(draftProvider.endpointUrl || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="endpointUrl" placeholder="https://your-provider/v1/chat/completions"></label>
+            <label class="manager-field full"><span>Chat endpoint URL</span><input type="text" value="${escAttr(draftProvider.endpointUrl || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="endpointUrl" placeholder="https://your-provider/v1/chat/completions" ${activeProvider === 'surplusai' ? 'readonly' : ''}></label>
             <label class="manager-field full"><span>API Key / Token</span><input type="password" value="${escAttr(draftProvider.apiKey || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="apiKey" placeholder="leave blank to keep saved key"></label>
           </div>
           <div class="manager-dock-actions">

@@ -76,6 +76,10 @@ Choose a seed for a new profile with `npm run start:rc1 -- --doctrine peanut`. E
 
 ## Manager startup pack
 
+The [standalone doctrine course](docs/doctrine-course/README.md) starts with board mechanics and advances through competition, multi-hole play, streaks, and matched replay experiments. The included Replay Lab works offline.
+
+To connect through Surplus Intelligence, see the [Surplus co-manager setup](docs/SURPLUS_MANAGER.md).
+
 Fresh managers should use the repo-local startup references under `plugins/collider-agent-claw/skills/collider-agent-manager/references/`:
 
 - `game-mechanics.md`

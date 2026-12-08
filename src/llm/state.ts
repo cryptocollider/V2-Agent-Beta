@@ -55,7 +55,9 @@ function normalizeProviderConfig(
   const endpointUrl = String(value?.endpointUrl ?? fallback.endpointUrl).trim();
   const apiKey = String(value?.apiKey ?? "").trim();
   const apiKeyEnv=String(value?.apiKeyEnv??fallback.apiKeyEnv??"").trim();
-  if(apiKeyEnv&&!["OPENROUTER_API_KEY","VENICE_API_KEY","OPENAI_API_KEY"].includes(apiKeyEnv))throw Error("Use a dedicated supported LLM API-key environment reference");
+  if(apiKeyEnv&&!["OPENROUTER_API_KEY","VENICE_API_KEY","OPENAI_API_KEY","SURPLUS_API_KEY"].includes(apiKeyEnv))throw Error("Use a dedicated supported LLM API-key environment reference");
+  if(apiKeyEnv==="SURPLUS_API_KEY"&&fallback.apiKeyEnv!=="SURPLUS_API_KEY")
+    throw Error("SURPLUS_API_KEY is only available to Surplus Intelligence.");
   return {
     enabled: value?.enabled == null ? fallback.enabled : !!value.enabled,
     model: model || fallback.model,

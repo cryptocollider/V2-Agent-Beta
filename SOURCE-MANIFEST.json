@@ -1,9 +1,9 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
-  "version": "0.2.0-rc1.1",
-  "createdAt": "2026-12-01T14:43:38.657Z",
-  "sourceFingerprintSha256": "066fa979bef3e3c0778bd9b7100005a122b35cfb5c908804d264741ede3b1a5d",
-  "upstreamCommit": "44e448ab3640dae059804c00bb79b1e911817933",
+  "version": "0.2.0-rc1.2",
+  "createdAt": "2026-12-08T17:01:41.881Z",
+  "sourceFingerprintSha256": "b0cf75e016c67ed7dc516525829e03c237c60f656e1a81b8e95ea1e615714824",
+  "upstreamCommit": "3ceee2b9ff93ec3aa9a1d945618eedd6af7eed5f",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
   "files": [
@@ -103,6 +103,21 @@
       "sha256": "b57f3814cbc793a88fa9e6aa48059c3c246ef16568f9b6d9e0ef693a2f3875e7"
     },
     {
+      "path": "docs/doctrine-course/collider-training-replays.json",
+      "bytes": 458936,
+      "sha256": "eea647eb6e1abae2876548cb75cdfb1f9ee9926ad4bb19ffec0da0fb7a05ee5a"
+    },
+    {
+      "path": "docs/doctrine-course/README.md",
+      "bytes": 5720,
+      "sha256": "51e93a31fad7c6815d245b98df47223d31f4fe4aadda646ffd254761c75efca9"
+    },
+    {
+      "path": "docs/doctrine-course/replay-lab.html",
+      "bytes": 1905838,
+      "sha256": "d100e83ddd4b92c109f43680aff14bf3f2774f40c49a8f2a79fd23e2bf763dca"
+    },
+    {
       "path": "docs/qualification/doctrine-comparisons-20261113.json",
       "bytes": 11576,
       "sha256": "1db244da2aad2b5c6fbd116705b3018db777fe2b29538e98573e0a6e12a648e2"
@@ -131,6 +146,11 @@
       "path": "docs/RC1_RESEARCH_LESSONS_2026-11-13.md",
       "bytes": 8463,
       "sha256": "106d0730c5f776fd08dcd19f625ccdcb7ec5042dc33cf243887f8b35cb87ce2f"
+    },
+    {
+      "path": "docs/SURPLUS_MANAGER.md",
+      "bytes": 1183,
+      "sha256": "ad2b8de01f946d034471888ccf7784b9d4553d5d3ae147d90f4829315539532a"
     },
     {
       "path": "doctrine-guide.js",
@@ -194,18 +214,18 @@
     },
     {
       "path": "monitor21.html",
-      "bytes": 483997,
-      "sha256": "36d4ca12093feccd8dc776e2e8e6919563343554e2c0363a0f2b63a2b9d6a97e"
+      "bytes": 484110,
+      "sha256": "1787313d87d91cd1cd17c76cf551930641690f9fc497afbddfab68a5556ea4bc"
     },
     {
       "path": "package-lock.json",
-      "bytes": 22000,
-      "sha256": "25e7d0bf225c28b1bf29ca169d82f5b7cc0634d38eb9f99c05f3114727d843eb"
+      "bytes": 22051,
+      "sha256": "68225dab49c1d2ce278d222d126064b460923951b2ed5d17c0aee355dd62348e"
     },
     {
       "path": "package.json",
-      "bytes": 2447,
-      "sha256": "f97b0dacedefe1567b9154c3d939a5923303aeb4af1c32a6a8f4c37ea2de6154"
+      "bytes": 2485,
+      "sha256": "9621d523a7702e04c73def276092fe156f9047d05f86f008d34a2c43f87d773c"
     },
     {
       "path": "plugins/arena-mcp/.gitignore",
@@ -354,8 +374,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 10362,
-      "sha256": "ae8c4f0a19c9d7d99bb2eb0ec60a674af5b520a506b741866dc867bbb8cf2432"
+      "bytes": 10690,
+      "sha256": "8700f28c387f84c47287e78bd5278773ee5a5f29f6f0bab5d4d0e39b8e80393c"
     },
     {
       "path": "research.html",
@@ -384,18 +404,18 @@
     },
     {
       "path": "scripts/package-rc1.mjs",
-      "bytes": 5948,
-      "sha256": "89ebe2b0a0bfc5b3f67c4b69d9daaed951b5c94645204912a74937d175efaa77"
+      "bytes": 6023,
+      "sha256": "e286a6b55969363fd58a083cd2b37866a70eabdc372998d6d060183759721965"
     },
     {
       "path": "scripts/release-policy.mjs",
-      "bytes": 2328,
-      "sha256": "7a0ad756c99617e2a76053c22329cf07e74bc73260b2a28c4bfe286fa65cf238"
+      "bytes": 2545,
+      "sha256": "4baf7a231fb3e1c28c452092aa674b5584feecc5d6a70c61df0c0d1bfce45163"
     },
     {
       "path": "scripts/verify-rc1-source.mjs",
-      "bytes": 3294,
-      "sha256": "11a1da27ae4e4bbce3177b1e380c6081ea4a0a445003965c19df27abd1318309"
+      "bytes": 3299,
+      "sha256": "0ed48249c954311bec36dde20f1433d728bf1c727cb8df743ec3260b60bccd9e"
     },
     {
       "path": "scripts/zip-source.mjs",
@@ -1239,8 +1259,8 @@
     },
     {
       "path": "src/llm/providers/local.ts",
-      "bytes": 1871,
-      "sha256": "8062244a9747c24cd2759cc6ff7ab05773ab4b4e98f237b8bc20a246677fbcb2"
+      "bytes": 1879,
+      "sha256": "a3f4bb9833763372601f0b3a781d384a87b6455b62a220053d2520aa66bd36e1"
     },
     {
       "path": "src/llm/providers/ollama.ts",
@@ -1258,14 +1278,24 @@
       "sha256": "8b8421ec5432ae112c04ca11d24f250c265354fa7335d7306babb1ed37cadb43"
     },
     {
+      "path": "src/llm/providers/surplus.test.ts",
+      "bytes": 1943,
+      "sha256": "2c0ca9ad1ff8aec447d66826a4604f9f55f3ed909da873927a7835b02dccc90c"
+    },
+    {
+      "path": "src/llm/providers/surplus.ts",
+      "bytes": 1683,
+      "sha256": "903d6e55bb54ce8312fc5d6c2165a5791ee070cbd413f33c1dfc8caad150a1ec"
+    },
+    {
       "path": "src/llm/providers/venice.ts",
       "bytes": 1747,
       "sha256": "97f07f681fc86adc7893419c6a922f62b132bb8a6386533f9f32fab2dbf43837"
     },
     {
       "path": "src/llm/registry.ts",
-      "bytes": 1522,
-      "sha256": "815165b1d6068717a21fb2ab6896e2877964542af773446a0754b2b881785097"
+      "bytes": 1653,
+      "sha256": "c2fcde4b37bc6b80da34b814f3cc81230f9d22d5c241e323a5f07e5d1322f504"
     },
     {
       "path": "src/llm/server-support.ts",
@@ -1279,18 +1309,18 @@
     },
     {
       "path": "src/llm/session.ts",
-      "bytes": 12196,
-      "sha256": "bda18a7e9a0edb0def4b7b4ffba49d979fcc38b5a5c4dd01440a22faf52d16d3"
+      "bytes": 12697,
+      "sha256": "e3c376da9b60223691df7ef7359742b33d8abecf6aadd2ce9b6288eecc847dfd"
     },
     {
       "path": "src/llm/state.ts",
-      "bytes": 13099,
-      "sha256": "17dae488f2a5fa603f14f0fa67c220448bb6dc8445ff6c20a427cf5b686685d1"
+      "bytes": 13272,
+      "sha256": "609cfafaf4c83bae3bcf2ecba8451f2e359fa27c091d29cb11ba33979497d462"
     },
     {
       "path": "src/llm/types.ts",
-      "bytes": 5274,
-      "sha256": "a7c57063cee05d700730063bf86ded19ef0cd8716987b9bd52549220b0186ddf"
+      "bytes": 5545,
+      "sha256": "df5fc8e9e579b2f932a52eb0aaf88baee223c578e0dd16f0cf01d64dcb35ce19"
     },
     {
       "path": "src/monitor/bank-routes.test.ts",
@@ -1334,8 +1364,8 @@
     },
     {
       "path": "src/monitor/server.ts",
-      "bytes": 61911,
-      "sha256": "4937177a3f0d6e2da47624447abda4bede5c5536703894c791adfa83f4b17047"
+      "bytes": 61956,
+      "sha256": "6fbed6b264a5fd51e1538af09e09d0c20a436a2149e6238eca2985f746e31816"
     },
     {
       "path": "src/monitor/worker.ts",

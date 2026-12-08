@@ -1,6 +1,6 @@
 import type { ManagerProviderRequest, ManagerProviderResult } from "../types.js";
 
-function extractChatText(payload: any): string {
+export function extractChatText(payload: any): string {
   const choices = Array.isArray(payload?.choices) ? payload.choices : [];
   for (const choice of choices) {
     const content = choice?.message?.content;

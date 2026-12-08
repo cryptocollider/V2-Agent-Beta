@@ -1145,6 +1145,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
           assistantMessage: conversation.reply,
           summary: conversation.summary,
           actions: conversation.actions,
+          inference: conversation.inference,
           state: getPublicManagerLlmState(),
         });
       } catch (err) {

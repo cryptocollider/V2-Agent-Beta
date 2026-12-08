@@ -5,6 +5,7 @@ export const MANAGER_LLM_PROVIDER_IDS = [
   "venice",
   "openai",
   "openrouter",
+  "surplusai",
   "google",
   "anthropic",
   "ollama",
@@ -13,6 +14,7 @@ export const MANAGER_LLM_PROVIDER_IDS = [
 ] as const;
 
 export type LlmProviderId = (typeof MANAGER_LLM_PROVIDER_IDS)[number];
+export const SURPLUS_CHAT_ENDPOINT = "https://api.surplusintelligence.ai/v1/chat/completions";
 
 const MANAGER_LLM_KEYLESS_PROVIDER_SET = new Set<LlmProviderId>(["ollama", "local", "codex"]);
 
@@ -165,6 +167,13 @@ export const DEFAULT_MANAGER_LLM_CONFIG: ManagerLlmConfig = {
       model: "meta-llama/llama-3.3-8b-instruct:free",
       endpointUrl: "https://openrouter.ai/api/v1/chat/completions",
       apiKey: null,
+    },
+    surplusai: {
+      enabled: false,
+      model: "",
+      endpointUrl: SURPLUS_CHAT_ENDPOINT,
+      apiKey: null,
+      apiKeyEnv: "SURPLUS_API_KEY",
     },
     google: {
       enabled: false,

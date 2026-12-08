@@ -5,6 +5,7 @@ import { invokeLocalProvider } from "./providers/local.js";
 import { invokeOllamaProvider } from "./providers/ollama.js";
 import { invokeOpenAiProvider } from "./providers/openai.js";
 import { invokeOpenRouterProvider } from "./providers/openrouter.js";
+import { invokeSurplusProvider } from "./providers/surplus.js";
 import { invokeVeniceProvider } from "./providers/venice.js";
 import { invokeCodexProvider } from "./providers/codex.js";
 import type { LlmProviderId, ManagerProviderRequest, ManagerProviderResult } from "./types.js";
@@ -22,6 +23,8 @@ export async function invokeManagerProvider(
       return invokeOpenAiProvider(request);
     case "openrouter":
       return invokeOpenRouterProvider(request);
+    case "surplusai":
+      return invokeSurplusProvider(request);
     case "google":
       return invokeGoogleProvider(request);
     case "anthropic":

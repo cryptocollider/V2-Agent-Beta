@@ -1,6 +1,6 @@
 {
   "name": "collider-agent-js",
-  "version": "0.2.0-rc1.1",
+  "version": "0.2.0-rc1.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -43,7 +43,10 @@
   },
   "dependencies": {
     "ethers": "^6.17.0",
-    "ws": "^8.18.0"
+    "ws": "^8.23.1"
+  },
+  "overrides": {
+    "ws": "$ws"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

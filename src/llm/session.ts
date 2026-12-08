@@ -218,7 +218,12 @@ export async function runManagerConversation(args: {
   config: ManagerLlmConfig;
   history: ManagerLlmChatMessage[];
   snapshot: ManagerStateSnapshotForLlm;
-}): Promise<{ reply: string; summary: string | null; actions: ManagerLlmAction[] }> {
+}): Promise<{
+  reply: string;
+  summary: string | null;
+  actions: ManagerLlmAction[];
+  inference: { provider: LlmProviderId; model: string; tokens: Record<string, number> };
+}> {
   const configured = args.config.providers[args.provider];
   const providerConfig = {...configured,apiKey:configured.apiKey||(configured.apiKeyEnv?process.env[configured.apiKeyEnv]??null:null)};
   if (!providerConfig.enabled) throw new Error(`${args.provider} is disabled.`);
@@ -255,9 +260,15 @@ export async function runManagerConversation(args: {
   });
 
   const parsed = parseManagerChatResponse(providerResult.text);
+  const tokens: Record<string, number> = {};
+  for (const field of ["prompt_tokens", "completion_tokens", "input_tokens", "output_tokens", "total_tokens"]) {
+    const count = providerResult.usage?.[field];
+    if (typeof count === "number" && Number.isSafeInteger(count) && count >= 0) tokens[field] = count;
+  }
   return {
     reply: parsed.reply,
     summary: parsed.summary,
     actions: toPersistedActions(parsed.proposals.map(p=>bindManagerProposal(p,args.snapshot))),
+    inference: { provider: providerResult.provider, model: providerResult.model, tokens },
   };
 }
