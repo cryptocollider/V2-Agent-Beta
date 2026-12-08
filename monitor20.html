@@ -1017,8 +1017,8 @@
       <div class="field compact"><label>Max Candidates</label><input id="s_maxCandidates" /></div>
       <div class="field compact"><label>Max Search ms</label><input id="s_maxMs" /></div>
       <div class="field compact"><label>Poll Interval ms</label><input id="s_pollMs" /></div>
-      <div class="field compact"><label>Max Throws / Game</label><input id="s_maxThrowsPerGame" /></div>
-      <div class="field compact"><label>Max Throws / Session</label><input id="s_maxThrowsPerSession" /></div>
+      <div class="field compact"><label>Max Throws / Game (0 = unlimited)</label><input id="s_maxThrowsPerGame" type="number" min="0" step="1" /></div>
+      <div class="field compact"><label>Max Throws / Session (0 = unlimited)</label><input id="s_maxThrowsPerSession" type="number" min="0" step="1" /></div>
       <div class="field compact"><label>Min ms Between Live Throws</label><input id="s_minMillisBetweenLiveThrows" /></div>
     </div>
     <div class="title2" style="margin-top:16px">Strategy & Eligibility</div>
@@ -5661,8 +5661,8 @@ function renderHealth(games, metaMap){
     <div class="muted">Tracked Games</div><div>${games.length}</div>
     <div class="muted">Configured Asset</div><div>${configuredAsset}</div>
     <div class="muted">Poll ms</div><div>${settings.pollMs ?? '-'}</div>
-    <div class="muted">Max Throws / Game</div><div>${settings.maxThrowsPerGame ?? '-'}</div>
-    <div class="muted">Max Throws / Session</div><div>${settings.maxThrowsPerSession ?? '-'}</div>
+    <div class="muted">Max Throws / Game</div><div>${settings.maxThrowsPerGame || 'Unlimited'}</div>
+    <div class="muted">Max Throws / Session</div><div>${settings.maxThrowsPerSession || 'Unlimited'}</div>
   `;
 }
 
@@ -6501,8 +6501,8 @@ async function saveSettings(){
     maxCandidates: Number(document.getElementById("s_maxCandidates").value.trim() || "50"),
     maxMs: Number(document.getElementById("s_maxMs").value.trim() || "20000"),
     pollMs: Number(document.getElementById("s_pollMs").value.trim() || "15000"),
-    maxThrowsPerGame: Number(document.getElementById("s_maxThrowsPerGame").value.trim() || "3"),
-    maxThrowsPerSession: Number(document.getElementById("s_maxThrowsPerSession").value.trim() || "50"),
+    maxThrowsPerGame: document.getElementById("s_maxThrowsPerGame").value,
+    maxThrowsPerSession: document.getElementById("s_maxThrowsPerSession").value,
     minMillisBetweenLiveThrows: Number(document.getElementById("s_minMillisBetweenLiveThrows").value.trim() || "20000"),
     monitorPort: settings.monitorPort || 8787,
     minGameStakeUsd: parseNumberInput("s_minGameStakeUsd"),
@@ -6570,8 +6570,8 @@ async function loadSettings(){
   set("s_maxCandidates", settings.maxCandidates ?? 50);
   set("s_maxMs", settings.maxMs ?? 20000);
   set("s_pollMs", settings.pollMs ?? 15000);
-  set("s_maxThrowsPerGame", settings.maxThrowsPerGame ?? 3);
-  set("s_maxThrowsPerSession", settings.maxThrowsPerSession ?? 50);
+  set("s_maxThrowsPerGame", settings.maxThrowsPerGame ?? 0);
+  set("s_maxThrowsPerSession", settings.maxThrowsPerSession ?? 0);
   set("s_minMillisBetweenLiveThrows", settings.minMillisBetweenLiveThrows ?? 20000);
   set("s_minGameStakeUsd", settings.minGameStakeUsd ?? "");
   set("s_maxSingleThrowUsd", settings.maxSingleThrowUsd ?? "");

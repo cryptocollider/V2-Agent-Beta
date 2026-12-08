@@ -26,6 +26,10 @@ test("public profile preserves owner limits, maps CLC deliberately, keeps fundin
   assert.equal(p.asset,P.clc.slice(2));assert.equal(p.testnetAutoFunding?.enabled,false);assert.equal(p.expectedSigningChainId,null);
   assert.equal(buildBootstrapSummary(p).startCommand,"npm run start:fuji:public");
   assert.equal(buildBootstrapSummary(p).testnetAutoFunding.profile,P.profile);
+  const continuous=buildPublicSettings({...owner,maxThrowsPerGame:0,maxThrowsPerSession:0},"data-owner",address);
+  assertPublicSettings(continuous);
+  assert.equal(continuous.maxThrowsPerGame,0);
+  assert.equal(continuous.maxThrowsPerSession,0);
   for(const changed of [{...p,rpc:"http://127.0.0.1/old"},{...p,expectedNetworkDomain:"0x"+"00".repeat(32)},
     {...p,asset:"09".repeat(32)},{...p,wasm:"assets/old.wasm"},{...p,expectedEvmAddress:Wallet.createRandom().address}])assert.throws(()=>assertPublicSettings(changed));
   assert.throws(()=>buildPublicSettings(owner,"data-owner",Wallet.createRandom().address));

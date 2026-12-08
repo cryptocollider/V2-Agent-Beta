@@ -90,14 +90,14 @@ const AUDIT_TEMPLATES: AuditTemplate[] = [
   {
     key: "maxThrowsPerGame",
     state: "implemented",
-    summary: "Per-game session throw cap is enforced before candidate search.",
+    summary: "A positive per-game throw cap is enforced before candidate search. Zero is unlimited.",
     evidence: ["session filteredClient.listGames", "recent game touch map"],
     gaps: [],
   },
   {
     key: "maxThrowsPerSession",
     state: "implemented",
-    summary: "Session throw cap pauses live throwing when reached.",
+    summary: "A positive session throw cap pauses live throwing when reached. Zero is unlimited.",
     evidence: ["session auto pause", "control state lastAction"],
     gaps: [],
   },

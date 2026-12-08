@@ -6,6 +6,16 @@ export type SmallBigRatioPolicy = {
 
 export type RiskMode = "defensive" | "balanced" | "aggressive";
 
+export function parseThrowLimit(value:unknown, name:string):number {
+  const count=typeof value==="string"&&/^\d+$/.test(value)?Number(value):value;
+  if(typeof count!=="number"||!Number.isSafeInteger(count)||count<0)throw Error(`${name} must be a nonnegative whole number (0 for unlimited)`);
+  return count;
+}
+
+export function effectiveThrowLimit(count?:number):number {
+  return count===0||count==null ? Infinity : count;
+}
+
 export type AgentPolicy = {
   enabled: boolean;
 
@@ -43,12 +53,12 @@ export type AgentPolicy = {
   notes?: string[];
 };
 
-export const DEFAULT_POLICY: AgentPolicy = {
+export const DEFAULT_POLICY = {
   enabled: true,
   avoidAllIn: true,
-  maxThrowsPerGame: 23,
-  maxThrowsPerSession: 500,
+  maxThrowsPerGame: 0,
+  maxThrowsPerSession: 0,
   minMillisBetweenLiveThrows: 20000,
   maxSingleThrowBase: "0",
   notes: [],
-};
+} satisfies AgentPolicy;

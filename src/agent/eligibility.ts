@@ -2,7 +2,7 @@ import type { GameListItem, SimRunInput } from "../collider/types.js";
 import { decimalIntegerToApproxNumber } from "../core/exact.js";
 import { canonicalMapId, mapPriority } from "../core/map-priority.js";
 import { canonicalValueE8, minimumAmountForUsd } from "../core/price-basis.js";
-import type { AgentPolicy } from "../policy/schema.js";
+import { effectiveThrowLimit, type AgentPolicy } from "../policy/schema.js";
 
 export type EligibilityReasonCode =
   | "fixed_stake_mismatch"
@@ -290,20 +290,16 @@ export function evaluateGamesForEligibility(
   policy: AgentPolicy,
   sessionContext?: SessionEligibilityContext,
 ): { entries: GameEligibilityEntry[]; selectedGame: GameListItem | null } {
+  const gameLimit = effectiveThrowLimit(sessionContext?.maxThrowsPerGame);
   const entries: GameEligibilityEntry[] = games.map((game) => {
     const reasons: EligibilityReasonCode[] = [];
     const stakeUsd = parseStakeUsdLike(game.stake);
 
+    const perGameCount = sessionContext?.sessionThrowCounts?.[game.game_id] ?? 0;
     if (sessionContext) {
       const lastTouch = sessionContext.recentGameTouches?.[game.game_id] ?? 0;
-      const perGameCount = sessionContext.sessionThrowCounts?.[game.game_id] ?? 0;
       if (sessionContext.now - lastTouch < sessionContext.cooldownMsPerGame) reasons.push("cooldown");
-      if (
-        sessionContext.maxThrowsPerGame != null &&
-        perGameCount >= sessionContext.maxThrowsPerGame
-      ) {
-        reasons.push("per_game_cap");
-      }
+      if (perGameCount >= gameLimit) reasons.push("per_game_cap");
     }
 
     if (policy.minGameStakeUsd != null && stakeUsd < policy.minGameStakeUsd) {
@@ -313,8 +309,8 @@ export function evaluateGamesForEligibility(
     if (maxThrowUsd != null && parseUsdE8(game.throw_min_value) > maxThrowUsd) reasons.push("above_max_throw_usd");
     return {
       gameId: game.game_id,
-      ownAcceptedThrows: sessionContext ? (sessionContext.sessionThrowCounts?.[game.game_id]??0) : null,
-      remainingThrowSlots: sessionContext?.maxThrowsPerGame!=null ? Math.max(0,sessionContext.maxThrowsPerGame-(sessionContext.sessionThrowCounts?.[game.game_id]??0)) : null,
+      ownAcceptedThrows: sessionContext ? perGameCount : null,
+      remainingThrowSlots: Number.isFinite(gameLimit) ? Math.max(0,gameLimit-perGameCount) : null,
       mapId: canonicalMapId(game.map_id),
       gameName: game.name,
       mapPriority: mapPriority(game.map_id, policy.mapPriorities),

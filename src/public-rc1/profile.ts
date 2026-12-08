@@ -5,6 +5,7 @@ import { unlinkSync } from "node:fs";
 import { colliderUserIdFromEvmAddress, normalizeEvmAddress } from "../collider/wallet.js";
 import { normalizeSettings, saveSettings, type AgentSettings } from "../core/settings.js";
 import { PUBLIC_ASSETS, PUBLIC_RC1, requirePublic } from "./contract.js";
+import { parseThrowLimit } from "../policy/schema.js";
 
 async function optionalJson(file:string):Promise<any|null>{try{return JSON.parse(await readFile(file,"utf8"));}catch(e){if((e as NodeJS.ErrnoException).code==="ENOENT")return null;throw Error("public_rc1_hold: unreadable journal/config "+path.basename(file));}}
 export async function inspectOwnerJournals(sourceDir:string,address:string,excludeDir?:string):Promise<Array<{directory:string;pending:false}>> {
@@ -30,7 +31,9 @@ export function buildPublicSettings(owner:AgentSettings,sourceDir:string,approve
   const address=normalizeEvmAddress(approvedAddress);
   requirePublic(address&&owner.expectedEvmAddress?.toLowerCase()===address,"explicit owner wallet approval/address pin required");
   requirePublic(owner.signingKeyFile||owner.signingKeyEnv,"owner-supplied or explicitly generated wallet required");
-  requirePublic(owner.minMillisBetweenLiveThrows>=30000&&owner.maxThrowsPerSession>0&&owner.maxThrowsPerGame>0,"invalid owner risk/cadence bounds");
+  requirePublic(owner.minMillisBetweenLiveThrows>=30000,"invalid owner cadence bound");
+  parseThrowLimit(owner.maxThrowsPerSession,"maxThrowsPerSession");
+  parseThrowLimit(owner.maxThrowsPerGame,"maxThrowsPerGame");
   return normalizeSettings({...owner,rpc:PUBLIC_RC1.rpc,wasm:PUBLIC_RC1.wasmPath,user:colliderUserIdFromEvmAddress(address).slice(2),
     expectedEvmAddress:address,expectedNetworkId:5,expectedL1Id:PUBLIC_RC1.l1,expectedChainId:PUBLIC_RC1.chainHex,
     expectedNetworkDomain:PUBLIC_RC1.domain,expectedSigningChainId:null,

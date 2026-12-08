@@ -55,7 +55,7 @@ import {
   updateControlState,
   updateRuntimeSettings,
 } from "../core/runtime-state.js";
-import { DEFAULT_POLICY } from "../policy/schema.js";
+import { DEFAULT_POLICY, effectiveThrowLimit, parseThrowLimit } from "../policy/schema.js";
 import { loadVizWasm, type WasmVizRuntime } from "../sim/wasm.js";
 import { buildReplaySvgExportWithRuntime } from "../monitor/replay-svg.js";
 import { PointsConversionService, type PointsConversionConfig } from "../points/conversion.js";
@@ -418,15 +418,16 @@ async function main(): Promise<void> {
     maxCandidates: Number(arg("--max-candidates", String(bootstrappedSettings.maxCandidates))),
     maxMs: Number(arg("--max-ms", String(bootstrappedSettings.maxMs))),
     pollMs: Number(arg("--poll-ms", String(bootstrappedSettings.pollMs))),
-    maxThrowsPerGame: Number(arg("--max-throws-per-game", String(bootstrappedSettings.maxThrowsPerGame))),
-    maxThrowsPerSession: Number(arg("--max-throws-per-session", String(bootstrappedSettings.maxThrowsPerSession))),
+    maxThrowsPerGame: parseThrowLimit(arg("--max-throws-per-game", String(bootstrappedSettings.maxThrowsPerGame)),"maxThrowsPerGame"),
+    maxThrowsPerSession: parseThrowLimit(arg("--max-throws-per-session", String(bootstrappedSettings.maxThrowsPerSession)),"maxThrowsPerSession"),
     minMillisBetweenLiveThrows: Number(
       arg("--min-ms-between-live-throws", String(bootstrappedSettings.minMillisBetweenLiveThrows)),
     ),
     monitorPort: Number(arg("--monitor-port", String(bootstrappedSettings.monitorPort))),
   };
   if(publicFujiRequested){assertPublicSettings(effectiveSettings);
-    if(effectiveSettings.maxThrowsPerSession>fileSettings.maxThrowsPerSession||effectiveSettings.maxThrowsPerGame>fileSettings.maxThrowsPerGame
+    if(effectiveThrowLimit(effectiveSettings.maxThrowsPerSession)>effectiveThrowLimit(fileSettings.maxThrowsPerSession)
+      ||effectiveThrowLimit(effectiveSettings.maxThrowsPerGame)>effectiveThrowLimit(fileSettings.maxThrowsPerGame)
       ||effectiveSettings.minMillisBetweenLiveThrows<fileSettings.minMillisBetweenLiveThrows)throw Error("public migration cannot increase owner play limits");}
 
   initRuntimeSettings(effectiveSettings);
@@ -457,8 +458,10 @@ async function main(): Promise<void> {
   const loop = hasFlag("--loop") || !runOnceOnly;
   const serveMonitor = !hasFlag("--no-monitor");
   if (monitorOnly && !serveMonitor) throw new Error("wallet monitor-only mode requires the monitor");
-  const maxCycles = Number(arg("--max-cycles", "999999"));
+  const maxCycles = hasFlag("--max-cycles") ? Number(arg("--max-cycles", "")) : undefined;
   const stopWhenSessionCapReached = hasFlag("--exit-on-session-cap");
+  if (maxCycles !== undefined && (!Number.isSafeInteger(maxCycles) || maxCycles < 1)) throw Error("--max-cycles requires a positive whole number");
+  if (stopWhenSessionCapReached && effectiveSettings.maxThrowsPerSession === 0) throw Error("--exit-on-session-cap requires a positive session throw cap");
   if (confirmationConfigFile && (!loop || monitorOnly || dryRun || stopWhenSessionCapReached || hasFlag("--max-cycles"))) {
     throw new Error("bonded confirmations require the persistent live session loop for reveal recovery");
   }

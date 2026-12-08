@@ -2,6 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { normalizeSettings } from "./settings.js";
 
+test("throw caps default to unlimited and preserve existing finite limits", () => {
+  const fresh=normalizeSettings({});
+  assert.equal(fresh.maxThrowsPerGame,0);
+  assert.equal(fresh.maxThrowsPerSession,0);
+  const trial=normalizeSettings({maxThrowsPerGame:22,maxThrowsPerSession:11});
+  assert.equal(trial.maxThrowsPerGame,22);
+  assert.equal(trial.maxThrowsPerSession,11);
+  assert.equal(normalizeSettings({maxThrowsPerSession:"0" as unknown as number}).maxThrowsPerSession,0);
+  for(const invalid of [-1,0.5,Infinity,NaN,"" as unknown as number]) {
+    assert.throws(()=>normalizeSettings({maxThrowsPerSession:invalid}),/nonnegative whole number/);
+  }
+});
+
 test("map priorities normalize canonical map IDs and accept only integers 1–10", () => {
   const id="ab".repeat(32);
   assert.deepEqual(normalizeSettings({mapPriorities:{['0x'+id.toUpperCase()]:10, bad:7, ['11'.repeat(32)]:0,

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { AgentPolicy } from "../policy/schema.js";
+import { DEFAULT_POLICY, effectiveThrowLimit, type AgentPolicy } from "../policy/schema.js";
 import { normalizeMapPriorities } from "../core/map-priority.js";
 import type { GameListItem, Hex32 } from "../collider/types.js";
 import type { WasmVizRuntime } from "../sim/wasm.js";
@@ -409,7 +409,7 @@ export async function runAgentSession(
   sessionCfg: SessionConfig,
 ): Promise<void> {
   const cooldownMsPerGame = sessionCfg.cooldownMsPerGame ?? 20_000;
-  const maxCycles = sessionCfg.maxCycles ?? Number.MAX_SAFE_INTEGER;
+  const maxCycles = sessionCfg.maxCycles ?? Infinity;
 
   const recentGameTouches = new Map<string, number>();
   const sessionThrowCounts = new Map<string, number>();
@@ -542,8 +542,8 @@ export async function runAgentSession(
 
       const effectivePolicy: AgentPolicy = {
         ...basePolicy,
-        maxThrowsPerGame: Number(rt.maxThrowsPerGame ?? basePolicy.maxThrowsPerGame ?? 3),
-        maxThrowsPerSession: Number(rt.maxThrowsPerSession ?? basePolicy.maxThrowsPerSession ?? 50),
+        maxThrowsPerGame: rt.maxThrowsPerGame ?? basePolicy.maxThrowsPerGame ?? DEFAULT_POLICY.maxThrowsPerGame,
+        maxThrowsPerSession: rt.maxThrowsPerSession ?? basePolicy.maxThrowsPerSession ?? DEFAULT_POLICY.maxThrowsPerSession,
         minMillisBetweenLiveThrows: Number(
           rt.minMillisBetweenLiveThrows ?? basePolicy.minMillisBetweenLiveThrows ?? 20_000,
         ),
@@ -774,7 +774,7 @@ export async function runAgentSession(
           continue;
         }
 
-        if (totalLiveThrows >= (effectivePolicy.maxThrowsPerSession ?? Infinity)) {
+        if (totalLiveThrows >= effectiveThrowLimit(effectivePolicy.maxThrowsPerSession)) {
           sessionCapReached = true;
           updateControlState({
             state: "paused",

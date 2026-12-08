@@ -6,6 +6,8 @@ Follow the [installation instructions](../README.md#install) with Node.js 22 or 
 
 Options: `--data-dir data-rc1`; `--doctrine baseline|peanut|tough_nut|nutjob|prof_deez_nutz` (new profiles only); `--resume` (explicit existing-profile play). Fresh starts play when funding and route readiness pass. Existing profiles start paused and preserve their identity and journals. An outage does not authorize another wallet or claim.
 
+Agent1 plays continuously by default. In Settings, `0` means unlimited for Max Throws / Game and Max Throws / Session. Enter a positive count to bound a trial. The planner can sit out a board, and the cadence, stake and reserve settings still apply. Existing profiles retain their saved caps until you change them.
+
 ## Wallets and passwords
 
 Windows first start creates an independent encrypted wallet outside the repository under the current user's local application data, using Windows CurrentUser protection. Bank → Wallet security can re-encrypt it with a portable password. OS protection is tied to the Windows user/computer until that migration is completed.

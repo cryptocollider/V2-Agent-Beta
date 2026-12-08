@@ -3,6 +3,7 @@ import path from "node:path";
 import { normalizeMapPriorities } from "./map-priority.js";
 import type { DoctrinePackId, GoalWeights } from "./agent-profile.js";
 import type { BridgeWithdrawalSettings } from "../collider/types.js";
+import { DEFAULT_POLICY, parseThrowLimit } from "../policy/schema.js";
 
 // Retained only for historical fixtures and beta-log research. RC1 defaults do
 // not select or fund these synthetic assets.
@@ -186,8 +187,8 @@ export const DEFAULT_SETTINGS: AgentSettings = {
   maxCandidates: 150,
   maxMs: 20000,
   pollMs: 15000,
-  maxThrowsPerGame: 50,
-  maxThrowsPerSession: 5000,
+  maxThrowsPerGame: DEFAULT_POLICY.maxThrowsPerGame,
+  maxThrowsPerSession: DEFAULT_POLICY.maxThrowsPerSession,
   minMillisBetweenLiveThrows: 20000,
   monitorPort: 8787,
   minGameStakeUsd: 0,
@@ -373,8 +374,8 @@ export function normalizeSettings(settings: Partial<AgentSettings> | null | unde
     maxCandidates: Number(settings?.maxCandidates ?? DEFAULT_SETTINGS.maxCandidates) || DEFAULT_SETTINGS.maxCandidates,
     maxMs: Number(settings?.maxMs ?? DEFAULT_SETTINGS.maxMs) || DEFAULT_SETTINGS.maxMs,
     pollMs: Number(settings?.pollMs ?? DEFAULT_SETTINGS.pollMs) || DEFAULT_SETTINGS.pollMs,
-    maxThrowsPerGame: Number(settings?.maxThrowsPerGame ?? DEFAULT_SETTINGS.maxThrowsPerGame) || DEFAULT_SETTINGS.maxThrowsPerGame,
-    maxThrowsPerSession: Number(settings?.maxThrowsPerSession ?? DEFAULT_SETTINGS.maxThrowsPerSession) || DEFAULT_SETTINGS.maxThrowsPerSession,
+    maxThrowsPerGame: parseThrowLimit(settings?.maxThrowsPerGame ?? DEFAULT_SETTINGS.maxThrowsPerGame,"maxThrowsPerGame"),
+    maxThrowsPerSession: parseThrowLimit(settings?.maxThrowsPerSession ?? DEFAULT_SETTINGS.maxThrowsPerSession,"maxThrowsPerSession"),
     minMillisBetweenLiveThrows: Number(settings?.minMillisBetweenLiveThrows ?? DEFAULT_SETTINGS.minMillisBetweenLiveThrows) || DEFAULT_SETTINGS.minMillisBetweenLiveThrows,
     monitorPort: Number(settings?.monitorPort ?? DEFAULT_SETTINGS.monitorPort) || DEFAULT_SETTINGS.monitorPort,
     minGameStakeUsd: normalizeNullableNumber(settings?.minGameStakeUsd),

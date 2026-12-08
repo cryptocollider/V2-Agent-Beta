@@ -458,6 +458,18 @@ test("map priorities rank eligible games, share by map ID and retain rotation at
   assert.equal(result.selectedGame?.game_id,games[0].game_id);
 });
 
+test("an unlimited game remains eligible after previous throws, while a finite game cap blocks it",()=>{
+  const game=makeGame(),policy={enabled:true};
+  const context={now:10000,cooldownMsPerGame:100,sessionThrowCounts:{[game.game_id]:23}};
+  const unlimited=evaluateGamesForEligibility([game],policy,{...context,maxThrowsPerGame:0}).entries[0];
+  assert.equal(unlimited.eligible,true);
+  assert.equal(unlimited.ownAcceptedThrows,23);
+  assert.equal(unlimited.remainingThrowSlots,null);
+  const capped=evaluateGamesForEligibility([game],policy,{...context,maxThrowsPerGame:22}).entries[0];
+  assert.ok(capped.reasons.includes("per_game_cap"));
+  assert.equal(capped.remainingThrowSlots,0);
+});
+
 test("map priority never bypasses a game's minimum stake exceeding the max throw cap", () => {
   const map='12'.repeat(32), expensive={...makeGame(),game_id:'aa'.repeat(32),map_id:map,throw_min_value:'1000000000'};
   const affordable={...makeGame(),game_id:'bb'.repeat(32),throw_min_value:'10000000'};
