@@ -4,6 +4,12 @@ const source = /^(grid|history|copy-seed|manager|manual)$/;
 const hole = /^(0|1|2|3|4|5|6)$/;
 const rankingKeys = { candidateSourceScoreDeltas: source, holeTypeScoreDeltas: hole };
 
+export const automaticRankingInstructions = [
+  "On public Fuji, Approve for me can apply one temporary ranking overlay within the current play limits.",
+  'For example: {"kind":"overlay","title":"Favor replayed winners","why":"Recent simulations support this source","payload":{"candidateSourceScoreDeltas":{"history":4}}}',
+  'Use integer nonzero changes from -12 to 12. Source keys are grid, history, copy-seed, manager and manual. For hole ranking use holeTypeScoreDeltas with keys 0 through 6. Use only those ranking fields in the payload.',
+].join("\n");
+
 export function prepareAutomaticManagerAction(action: ManagerLlmAction, now = Date.now()): ManagerLlmAction | null {
   if (action.kind !== "overlay" || !action.payload || Object.keys(action.payload).length === 0) return null;
   const payload: Record<string, Record<string, number>> = {};

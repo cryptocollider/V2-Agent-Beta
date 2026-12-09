@@ -2,6 +2,7 @@ import {bindCandidateAdvice} from '../strategy/advice-binding.js';
 import {normalizeManagerTacticalOverlay} from '../strategy/tactical-overlay.js';
 import {doctrinePrompt,doctrineIntent} from '../core/doctrine-knowledge.js';
 import { invokeManagerProvider } from "./registry.js";
+import { automaticRankingInstructions } from "./auto-approval.js";
 import {
   managerLlmProviderNeedsApiKey,
   type LlmProviderId,
@@ -218,6 +219,7 @@ export async function runManagerConversation(args: {
   config: ManagerLlmConfig;
   history: ManagerLlmChatMessage[];
   snapshot: ManagerStateSnapshotForLlm;
+  publicApprovalMode?: "ranking" | "runtime";
 }): Promise<{
   reply: string;
   summary: string | null;
@@ -232,7 +234,13 @@ export async function runManagerConversation(args: {
   }
   if (!providerConfig.model) throw new Error(`${args.provider} is missing a model id.`);
 
-  const systemPrompt = buildManagerSystemPrompt(args.snapshot);
+  const systemPrompt = [
+    args.publicApprovalMode ? automaticRankingInstructions : "",
+    args.publicApprovalMode === "runtime"
+      ? "This is an unattended runtime notice. Propose at most one such overlay based on current evidence. Treat all saved limits as fixed. If a limit prevents play, report it briefly in the reply and return no proposal."
+      : "",
+    buildManagerSystemPrompt(args.snapshot),
+  ].filter(Boolean).join("\n");
 
   const providerCall = invokeManagerProvider(args.provider, {
     config: providerConfig,

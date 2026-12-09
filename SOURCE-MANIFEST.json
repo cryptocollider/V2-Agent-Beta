@@ -1,9 +1,9 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
   "version": "0.2.0-rc1.2",
-  "createdAt": "2026-12-09T09:51:28.740Z",
-  "sourceFingerprintSha256": "751e8f482df80cd7283bc8870b4d2806ea01e9fd30cb46b2089efa04b27d517e",
-  "upstreamCommit": "3ceee2b9ff93ec3aa9a1d945618eedd6af7eed5f",
+  "createdAt": "2026-12-09T10:07:50.096Z",
+  "sourceFingerprintSha256": "39d9317c9786c07566eb3d5a70c158fb393590cc6a91818ea18d34f3566c7524",
+  "upstreamCommit": "53889f5b355533c89866c0441af54f1df729d231",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
   "files": [
@@ -94,8 +94,8 @@
     },
     {
       "path": "docs/collider-manager.md",
-      "bytes": 9493,
-      "sha256": "8b6378609b950ff1f1cc2425358f8a2b5f43e5fb872e3d2dea87ea8f3a00c318"
+      "bytes": 9651,
+      "sha256": "8cc7e2dca5bf606e2ce2c99e210b9bc1259cbb1922991f56e1c2922ca280a87e"
     },
     {
       "path": "docs/DOCTRINE_STARTERS.md",
@@ -219,8 +219,8 @@
     },
     {
       "path": "monitor21.html",
-      "bytes": 492580,
-      "sha256": "bf193867bd0a72bf14c3df56f7f877e9527e331f136c272259d40b6d7b3b5a62"
+      "bytes": 493637,
+      "sha256": "2b0469073022c615201fa394145f5c46d3b7a403c4dca47b0ab30b092963cbfa"
     },
     {
       "path": "package-lock.json",
@@ -1224,8 +1224,8 @@
     },
     {
       "path": "src/llm/auto-approval.ts",
-      "bytes": 1345,
-      "sha256": "70c07b060f6603debec1ec74e65bc7292ef899d24e9fcfc2f107ac90d68ac907"
+      "bytes": 1907,
+      "sha256": "b7fc8050b835e9260e89685cd985c1e908ec3603bc4ae4301d5997a7639564aa"
     },
     {
       "path": "src/llm/autodetect.test.ts",
@@ -1334,18 +1334,18 @@
     },
     {
       "path": "src/llm/session.ts",
-      "bytes": 12697,
-      "sha256": "e3c376da9b60223691df7ef7359742b33d8abecf6aadd2ce9b6288eecc847dfd"
+      "bytes": 13189,
+      "sha256": "ac612a5d842834f1e4706212dbcbc94f2394b16c90a978d4e71068625c18d215"
     },
     {
       "path": "src/llm/state.ts",
-      "bytes": 14031,
-      "sha256": "6db0113819f44ea205b353acba55bc205668eca1aa90e2cd024753de8a80f458"
+      "bytes": 14145,
+      "sha256": "3b438da3208dd65dc2326a47da02ccb9861957dfc34d01bcc1b906dea4ea6a50"
     },
     {
       "path": "src/llm/types.ts",
-      "bytes": 5583,
-      "sha256": "d6780dd4a542682708557ca9ec058f49e7ff0d8bf4e7fc44a723170ee261f3e1"
+      "bytes": 5620,
+      "sha256": "68441101dbb85521dabb4be3ef30fe8c88d0744e89d156cba5b01acf2c87cea4"
     },
     {
       "path": "src/monitor/bank-routes.test.ts",
@@ -1369,8 +1369,8 @@
     },
     {
       "path": "src/monitor/manager-approval.test.ts",
-      "bytes": 3083,
-      "sha256": "b44f1bf642bb43066e88740998323caa8a9cdd9bcf40abfaf3b74d35aa747508"
+      "bytes": 4129,
+      "sha256": "de5260dc58066021bc18692f1406d97260688c0eada5bb92ef449092088d65ed"
     },
     {
       "path": "src/monitor/monitor-html.test.ts",
@@ -1394,8 +1394,8 @@
     },
     {
       "path": "src/monitor/server.ts",
-      "bytes": 65020,
-      "sha256": "5e6562e20c89e9cc3eb851ba432246f7c54eef53e6785eb25eb6c207ee5ed79a"
+      "bytes": 65560,
+      "sha256": "13d2e003784835975bb49c3cac259d8db0117cde429f77af4d4bdfd44162e86e"
     },
     {
       "path": "src/monitor/worker.ts",
@@ -1659,8 +1659,8 @@
     },
     {
       "path": "UPSTREAM-RECONCILIATION.json",
-      "bytes": 17647,
-      "sha256": "30a33583fdf888aea25f6135b5b2b72d7f07ebd63a11b34bd94948c56ab2dae9"
+      "bytes": 17645,
+      "sha256": "dc94082ed4f7b338c2a33cc75dd06db1b7dffb5394077221e23717c6a0f5f64a"
     }
   ]
 }

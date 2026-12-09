@@ -8,7 +8,7 @@ The co-manager keeps the composer at the bottom while **Chat**, **Proposals**, *
 
 Choose Venice, OpenRouter, Surplus Intelligence, OpenAI-compatible, a running Ollama service, or Codex. Save the connection, then use **List models** or enter a model ID. Credentials stay in local configuration or the provider’s environment reference.
 
-**Approve for me** starts on for new public Fuji profiles and preserves existing choices. It can approve one small change to source or hole ranking per manager response. The ranking expires after 20 minutes and is recorded with an audit snapshot. Settings changes, exact candidates and target-game changes require manual approval. Controlled experiments keep their own approval policy.
+**Approve for me** starts on for new public Fuji profiles and preserves existing choices. It can approve one small change to source or hole ranking per manager response. The ranking expires after 20 minutes and is marked **Auto-applied**, with an audit snapshot saved under **Activity**. With the toggle on, automatic runtime reviews suggest ranking changes within the saved limits. Settings changes, exact candidates and target-game changes suggested during chat require manual approval. Controlled experiments keep their own approval policy.
 
 For Codex, sign in through ChatGPT and check `codex login status`. Select a model available to the account. Advisory calls default to low reasoning effort. Research runs can use low, medium or high effort. The adapter sends a bounded public snapshot, disables tools and validates the response schema. API-based providers use their own credentials and billing.
 

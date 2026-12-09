@@ -62,6 +62,7 @@ export type ManagerLlmAction = {
   payload: Record<string, unknown> | null;
   createdAt: string;
   appliedAt: string | null;
+  approval?: "automatic" | "manual";
   rejectedAt: string | null;
   rejection: string | null;
   guidedAt: string | null;

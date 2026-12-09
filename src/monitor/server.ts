@@ -493,10 +493,11 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
       const snapshot = await captureManagerLlmActionSnapshot(dataDir, bridge);
       const applied = await applyManagerLlmAction(action, dataDir, bridge);
       const appliedAt = new Date().toISOString();
-      await updateManagerLlmAction(action.id, { appliedAt, failedAt: null, failure: null });
+      const approval = automatic ? "automatic" : "manual";
+      await updateManagerLlmAction(action.id, { appliedAt, approval, failedAt: null, failure: null });
       await appendManagerLlmAuditEntry({
         actionId: action.id, event: "applied", title: action.title, note: action.why,
-        action: { ...action, appliedAt }, snapshot, result: { ...applied, approval: automatic ? "automatic" : "manual" },
+        action: { ...action, appliedAt, approval }, snapshot, result: { ...applied, approval },
       });
       return applied;
     } finally {
@@ -1167,23 +1168,31 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
       try {
         const json = await readJsonBody(req);
         const message = String(json?.message || "").trim();
+        const runtimeNotice = message.startsWith("SYSTEM EVENT NOTICE");
         const experiment = await safeReadJson(path.join(dataDir,"manager-experiment.json"));
-        if(experiment?.active && Date.parse(experiment.stopAt)>Date.now() && message.startsWith("SYSTEM EVENT NOTICE")) throw Error("Scheduled experiment manager handles runtime events; duplicate automatic inference is disabled");
+        const activeExperiment = experiment?.active && Date.parse(experiment.stopAt) > Date.now();
+        if (activeExperiment && runtimeNotice) throw Error("Scheduled experiment manager handles runtime events; duplicate automatic inference is disabled");
         if (!message) throw new Error("missing message");
         await appendManagerLlmMessage("user", message);
         await setManagerLlmBusy(true);
         await setManagerLlmError(null);
         const llmState = getManagerLlmState();
         const managerStatePayload = await buildManagerStatePayload(dataDir, bridge);
+        const autoApply = llmState.config.autoApply && !activeExperiment && publicTestnet(await loadSettings(dataDir));
+        const automaticNotice = runtimeNotice && autoApply;
         const conversation = await runManagerConversation({
           provider: llmState.config.activeProvider,
           config: llmState.config,
           history: llmState.history,
           snapshot: toManagerLlmSnapshot(managerStatePayload),
+          publicApprovalMode: automaticNotice ? "runtime" : autoApply ? "ranking" : undefined,
         });
+        const actions = automaticNotice
+          ? conversation.actions.filter(action => prepareAutomaticManagerAction(action) !== null).slice(0, 1)
+          : conversation.actions;
         await appendManagerLlmMessage("assistant", conversation.reply);
-        await addManagerLlmPendingActions(conversation.actions);
-        for (const action of conversation.actions) {
+        await addManagerLlmPendingActions(actions);
+        for (const action of actions) {
           await appendManagerLlmAuditEntry({
             actionId: action.id,
             event: "proposed",
@@ -1194,7 +1203,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
             result: null,
           });
         }
-        await autoApproveManagerProposal(conversation.actions);
+        await autoApproveManagerProposal(actions);
         await setManagerLlmResponseMeta(llmState.config.activeProvider, conversation.summary);
         await setManagerLlmBusy(false);
         managerLlmRequestInFlight = false;
@@ -1202,7 +1211,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
           ok: true,
           assistantMessage: conversation.reply,
           summary: conversation.summary,
-          actions: conversation.actions,
+          actions,
           inference: conversation.inference,
           state: getPublicManagerLlmState(),
         });

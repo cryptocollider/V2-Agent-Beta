@@ -1873,6 +1873,30 @@ function managerProposalStatusLineHtml(action){
   return tags.length ? `<div class="manager-proposal-status-line">${tags.join('')}</div>` : '';
 }
 
+function visibleManagerProposals(actions){
+  const rows = [];
+  const throwCaps = new Map();
+  for (const action of [...actions].reverse()) {
+    if (!action || action.hiddenAt) continue;
+    const { maxThrowUsd, maxSingleThrowUsd, ...other } = action.payload || {};
+    const cap = maxSingleThrowUsd ?? maxThrowUsd;
+    if (action.kind === 'settings_patch' && !Object.keys(other).length && Number.isFinite(cap)
+      && (maxThrowUsd == null || maxSingleThrowUsd == null || maxThrowUsd === maxSingleThrowUsd)) {
+      const previous = throwCaps.get(cap);
+      if (previous) {
+        previous.repeatCount += 1;
+        continue;
+      }
+      const row = { ...action, repeatCount: 1 };
+      throwCaps.set(cap, row);
+      rows.push(row);
+    } else {
+      rows.push(action);
+    }
+  }
+  return rows.slice(0, 12);
+}
+
 function managerAuditEventTone(event){
   if (event === 'applied' || event === 'guided') return 'ok';
   if (event === 'apply_failed') return 'red';
@@ -1957,9 +1981,7 @@ function renderManagerDock(){
   const savedActiveProvider = llmState?.config?.activeProvider || activeProvider;
   const savedProvider = llmState?.config?.providers?.[savedActiveProvider] || {};
   const history = Array.isArray(llmState.history) ? [...llmState.history] : [];
-  const proposals = Array.isArray(llmState.pendingActions)
-    ? llmState.pendingActions.filter((action) => !action?.hiddenAt).slice().reverse().slice(0, 12)
-    : [];
+  const proposals = visibleManagerProposals(Array.isArray(llmState.pendingActions) ? llmState.pendingActions : []);
   const auditRows = Array.isArray(managerLlmAuditRows) ? managerLlmAuditRows.slice(0, 18) : [];
   const connectionReady = managerConnectionReadyFromState(llmState);
   const sendDisabled = !connectionReady || !!llmState.busy || !!managerLlmConfigDraftDirty;
@@ -2021,12 +2043,12 @@ function renderManagerDock(){
             : pendingOp === 'hide'
               ? 'Hiding...'
               : action?.appliedAt
-                ? `Applied ${formatManagerLlmClock(action.appliedAt)}`
+                ? action.approval === 'automatic' ? 'Auto-applied' : `Applied ${formatManagerLlmClock(action.appliedAt)}`
                 : action?.rejectedAt
                   ? `Rejected ${formatManagerLlmClock(action.rejectedAt)}`
                   : action?.failedAt
                     ? `Apply failed ${formatManagerLlmClock(action.failedAt)}`
-                    : 'Pending approval';
+                    : 'Needs review';
       const guideDraft = managerActionGuideDraft(actionId);
       const payloadPreview = action?.payload ? esc(JSON.stringify(action.payload, null, 2)) : '';
       const statusMeta = managerProposalStatusMeta(action).join(' | ');
@@ -2040,6 +2062,8 @@ function renderManagerDock(){
             <span class="pill ${tone === 'ok' ? 'ok' : tone === 'red' ? 'red' : 'warn'}">${esc(label)}</span>
           </div>
           <div class="manager-dock-note">${esc(action?.why || 'No explanation supplied.')}</div>
+          ${actionable && action.kind === 'settings_patch' ? '<div class="manager-dock-note">Settings changes need your approval.</div>' : ''}
+          ${action.repeatCount > 1 ? `<div class="manager-dock-note">Suggested ${action.repeatCount} times.</div>` : ''}
           ${managerProposalStatusLineHtml(action)}
           ${action?.guideMessage ? `<div class="manager-dock-note ok"><strong>Latest guidance:</strong> ${esc(action.guideMessage)}</div>` : ''}
           ${payloadPreview ? `<details class="manager-proposal-detail"><summary>Proposed changes</summary><pre>${payloadPreview}</pre></details>` : ''}
@@ -2052,7 +2076,7 @@ function renderManagerDock(){
           </div>
         </div>`;
     }).join('')
-    : '<div class="manager-dock-empty">No proposals queued yet. Once the manager replies, bounded actions will appear here for approval.</div>';
+    : '<div class="manager-dock-empty">No proposals yet. Ranking changes and proposals for your review appear here.</div>';
   const auditHtml = auditRows.length
     ? auditRows.map((row) => {
       const preview = managerAuditPreviewJson(row);

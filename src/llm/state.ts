@@ -130,6 +130,7 @@ function normalizeAction(value: unknown, index: number): ManagerLlmAction | null
     payload: content.payload && typeof content.payload === "object" ? clone(content.payload as Record<string, unknown>) : null,
     createdAt: String(content.createdAt ?? new Date().toISOString()),
     appliedAt: String(content.appliedAt ?? "").trim() || null,
+    ...(content.approval === "automatic" || content.approval === "manual" ? { approval: content.approval } : {}),
     rejectedAt: String(content.rejectedAt ?? "").trim() || null,
     rejection: String(content.rejection ?? "").trim() || null,
     guidedAt: String(content.guidedAt ?? "").trim() || null,
