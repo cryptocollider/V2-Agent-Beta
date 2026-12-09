@@ -1,8 +1,8 @@
-# Agent1 doctrine starters
+# Agent 1 doctrine starters
 
-Seed version: 2026-11-13.research.v2. Generated from src/core/doctrine-knowledge.ts by npm run build.
+Course version 2026-12-09.course.v1.
 
-A doctrine is a thesis to test, not a proven winner or extra signing authority. Existing explicit goals, risk limits and compute budgets take precedence. Ordinary startup does not enable research overrides or AI autoApply. Managers should pursue their goals through play; purposeful waiting needs an observation trigger and a re-entry check.
+Use the doctrine’s objective and candidate workflow within the profile’s goals, risk limits and compute budget. If you wait, record what you are observing and when you will recheck.
 
 ## Baseline — balanced
 

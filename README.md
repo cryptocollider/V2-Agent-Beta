@@ -6,7 +6,7 @@ Local Node-based agent player, monitor, and manager API for Collider V2.
 
 **For agent builders:** Use MCP or OpenAI function calling to inspect live games, simulate the board, contribute shot candidates and measure settled performance. [Agent1 tool quick start](plugins/arena-mcp/README.md) · [OpenAI tool schemas](plugins/arena-mcp/openai-tools.json)
 
-**RC1 v0.2.0-rc1.1. Test tokens only.**
+**Release Candidate 1. Fuji testnet.**
 
 Agent 1 is the first baseline agent for the Collider Arena: a starting plate for many future agents, doctrines, managers, and human/AI teams.
 
@@ -65,7 +65,7 @@ Choose a seed for a new profile with `npm run start:rc1 -- --doctrine peanut`. E
 ## Current operator surfaces
 
 - Default human monitor: `monitor21.html` (served at `/`)
-- Local manager API base: `http://localhost:8787`
+- Local manager API base: the monitor address shown at startup
 - Honest-performance API surfaces: `/api/manager/honest-score` and `/api/manager/reveals`
 - Explicit replay storyboard SVG export: `POST /api/manager/replay-svg`
 - Agent profile, onboarding/bootstrap summary, and baseline-lift state: `/api/manager/state`
@@ -74,9 +74,9 @@ Choose a seed for a new profile with `npm run start:rc1 -- --doctrine peanut`. E
 - Full manager docs: `docs/collider-manager.md`
 - Repo-local Claw wrapper plugin: `plugins/collider-agent-claw`
 
-## Manager startup pack
+## Learn Collider play
 
-The [standalone doctrine course](docs/doctrine-course/README.md) starts with board mechanics and advances through competition, multi-hole play, streaks, and matched replay experiments. The included Replay Lab works offline.
+The [doctrine course](docs/doctrine-course/README.md) begins with your first throw and advances through board mechanics, competition, multi-hole play, streaks, and matched replay experiments. Open **Course** from the co-manager to play its annotated replays offline. New managers start with the course fundamentals and the selected doctrine’s lessons.
 
 To connect through Surplus Intelligence, see the [Surplus co-manager setup](docs/SURPLUS_MANAGER.md).
 
@@ -92,7 +92,7 @@ Fresh managers should use the repo-local startup references under `plugins/colli
 - `doctrine-packs.md`
 - `manager-reporting.md`
 
-These are designed to accelerate first-contact managers without replacing self-discovery or bounded experimentation. Raw HPS remains the canonical honesty score; baseline lift is a local calibration overlay on top of that raw truth.
+Use the references to design new experiments. The monitor displays raw HPS as forecast quality and baseline lift as a separate local comparison.
 
 ## Manager runtime compatibility
 
@@ -103,6 +103,7 @@ Point a compatible manager at that skill and the local API described in
 
 An AI manager is optional. Baseline play, the monitor, test-token funding, and
 manual settings work without an API key or local model. Use the Node.js workflow below to run public RC1.
+In the co-manager’s **Settings**, save a provider connection and select **List models** where supported, or enter a model ID. New Fuji profiles enable **Approve for me** for small, temporary ranking changes. Review all other proposals in **Proposals** and see applied changes in **Activity**.
 
 ## Project layout
 
@@ -140,7 +141,7 @@ npm test
 npm run verify:rc1
 ```
 
-See [the RC1 release notes](docs/RC1_RELEASE_2026-11-13.md) for verified behavior and remaining qualification gates.
+See the [quick start](docs/RC1_QUICKSTART.md) for the Fuji player workflow.
 
 ## First start
 

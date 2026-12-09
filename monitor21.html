@@ -787,6 +787,25 @@
 #bankChartPanel{grid-column:span 8;min-width:0}
 .bank-chart-frame{position:relative;height:230px;max-height:32vh}
 @media(max-width:760px){.manager-dock{right:28px;bottom:8px;width:calc(100vw - 36px);max-height:calc(100dvh - 16px)}.manager-dock-title{font-size:19px}.manager-dock-head-top{flex-wrap:wrap}#bankChartPanel{grid-column:1/-1}}
+.manager-dock{height:min(800px,calc(100dvh - 36px));width:min(860px,calc(100vw - 58px))}
+.manager-dock-head{flex:none;gap:8px}
+.manager-dock-status{margin-top:0;align-items:center}
+.manager-dock-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.manager-dock-tabs button[aria-pressed="true"]{color:var(--cyan);border-color:rgba(82,230,255,.65)}
+.manager-dock-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.manager-dock-toggle input{width:auto;margin:0;accent-color:var(--cyan)}
+.manager-dock-body{padding:16px 20px;display:block}
+.manager-dock-body .manager-dock-section{border:0;background:none;padding:0}
+.manager-dock-body .manager-dock-log,.manager-dock-body .manager-proposals,.manager-dock-body .manager-audit-log{max-height:none!important;min-height:0;overflow:visible}
+.manager-dock-body .manager-msg{font-size:14px;line-height:1.55;max-width:74ch}
+.manager-dock-body .manager-msg.user{align-self:flex-end}
+.manager-dock-footer{flex:none;padding:12px 18px 14px;border-top:1px solid rgba(82,230,255,.16);background:#101c30}
+.manager-dock-footer textarea{display:block;min-height:60px;max-height:24dvh;resize:none;font:inherit}
+.manager-dock-footer .manager-dock-actions{margin-top:7px;justify-content:flex-end}
+.manager-dock.is-hidden .manager-dock-footer{visibility:hidden}
+.manager-dock-model-control{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.manager-dock-model-control select,.manager-dock-model-control input{flex:1 1 190px}
+@media(max-width:760px){.manager-dock{left:8px;right:24px;bottom:8px;width:auto;height:calc(100dvh - 16px)}.manager-dock-body,.manager-dock-footer{padding:10px 12px}.manager-dock-head{padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -1311,6 +1330,10 @@ const MANAGER_LLM_PROVIDER_LABELS = {
 const ONBOARDING_GUIDE_COLLAPSED_KEY = "cc_agent_monitor_onboarding_guide_collapsed_v1";
 const MANAGER_DOCK_MODE_KEY = "cc_agent_monitor_manager_dock_mode_v1";
 let managerLlmDraft = "";
+let managerDockView = null;
+let managerApprovalBusy = false;
+let managerApprovalError = '';
+let managerModelCatalog = { provider:null, models:[], busy:false, error:'', manual:false };
 let managerLlmConfigDraft = null;
 let managerLlmConfigDraftDirty = false;
 let managerLlmDraftSourceVersion = "";
@@ -1329,6 +1352,7 @@ let pendingManagerEventNotices = [];
 const MAX_MANAGER_EVENT_SEEN_KEYS = 512;
 const MAX_PENDING_MANAGER_EVENT_NOTICES = 128;
 let managerEventFlushInFlight = false;
+let surplusEventRetryAt = 0;
 let managerEventCallouts = [];
 let managerEventCalloutTimers = new Map();
 let managerProposalPendingById = {};
@@ -1791,7 +1815,7 @@ function renderManagerHistoryMessageHtml(message){
   if (isManagerEventNoticeMessage(message)) {
     const parsed = parseManagerEventNoticeMessage(message?.content || '');
     return `
-      <details class="manager-msg notice user">
+      <details class="manager-msg notice user" data-manager-message-id="${escAttr(message.id)}">
         <summary>
           <div class="manager-msg-role">Runtime Notice | ${esc(createdAt)}</div>
           <div class="manager-msg-notice-summary">${esc(parsed.summary)}</div>
@@ -1800,7 +1824,7 @@ function renderManagerHistoryMessageHtml(message){
       </details>`;
   }
   return `
-      <div class="manager-msg ${escAttr(message?.role || 'assistant')}">
+      <div class="manager-msg ${escAttr(message?.role || 'assistant')}" data-manager-message-id="${escAttr(message.id)}">
         <div class="manager-msg-role">${esc(message?.role === 'user' ? 'Operator' : 'Manager')} | ${esc(createdAt)}</div>
         <div class="manager-msg-text">${esc(message?.content || '')}</div>
       </div>`;
@@ -1916,7 +1940,7 @@ function renderManagerDock(){
       </div>
       <div class="manager-dock-body">
         <div class="manager-dock-section">
-          <div class="manager-dock-note">Waiting for the manager API so this panel can become the permanent helper for setup, explanation, and bounded strategy guidance.</div>
+          <div class="manager-dock-note">Connecting to the manager.</div>
         </div>
       </div>`;
     if (managerDockFingerprint !== loadingHtml) {
@@ -1941,15 +1965,18 @@ function renderManagerDock(){
   const sendDisabled = !connectionReady || !!llmState.busy || !!managerLlmConfigDraftDirty;
   const connectionExpanded = effectiveManagerConnectionExpanded(connectionReady);
   const chatExpanded = effectiveManagerChatExpanded(connectionReady);
+  const view = managerDockView || (connectionExpanded ? 'settings' : 'chat');
+  const automaticApproval = !!llmState.supportsAutomaticApproval;
+  const pendingCount = proposals.filter(action => !managerActionIsResolved(action)).length;
   const providerLabel = esc(MANAGER_LLM_PROVIDER_LABELS[savedActiveProvider] || savedActiveProvider || 'Provider');
   const headStatusLabel = llmState.busy ? 'Thinking...' : (connectionReady ? `Live Provider: ${providerLabel}` : 'Needs Setup');
   const connectionNote = draftProvider.clearApiKey
-    ? 'Saved key will be cleared the next time you press Save Connection.'
+    ? 'Save to clear the key.'
     : managerLlmProviderNeedsApiKeyClient(activeProvider)
       ? (draftProvider.apiKeyConfigured
-        ? `Saved key ${draftProvider.apiKeyPreview || 'configured'}. Enter a new one only if you want to replace it.`
-        : 'Enter an API key, save the connection, then the manager can start responding.')
-      : activeProvider === 'codex' ? 'Uses your existing ChatGPT Codex sign-in. No API key, paid API fallback, shell tools or app tools.' : 'Use the API key required by your endpoint, or leave it blank for an unauthenticated local server.';
+        ? 'API key saved.'
+        : 'An API key is required.')
+      : activeProvider === 'codex' ? 'Uses your Codex sign-in.' : 'A key is optional for an unauthenticated local server.';
   const statusNote = llmState.lastError
     ? { tone: 'red', text: llmState.lastError }
     : managerLlmConfigDraftDirty
@@ -2015,8 +2042,8 @@ function renderManagerDock(){
           <div class="manager-dock-note">${esc(action?.why || 'No explanation supplied.')}</div>
           ${managerProposalStatusLineHtml(action)}
           ${action?.guideMessage ? `<div class="manager-dock-note ok"><strong>Latest guidance:</strong> ${esc(action.guideMessage)}</div>` : ''}
-          ${payloadPreview ? `<pre>${payloadPreview}</pre>` : ''}
-          ${actionable ? `<label class="manager-field full manager-proposal-guide"><span>Guide / rejection note</span><textarea data-manager-guide-draft="${escAttr(actionId)}" placeholder="Guide the manager before applying, or explain why you are rejecting this proposal." ${disabled ? 'disabled' : ''}>${esc(guideDraft)}</textarea></label>` : ''}
+          ${payloadPreview ? `<details class="manager-proposal-detail"><summary>Proposed changes</summary><pre>${payloadPreview}</pre></details>` : ''}
+          ${actionable ? `<label class="manager-field full manager-proposal-guide"><span>Guidance or rejection note</span><textarea data-manager-guide-draft="${escAttr(actionId)}" ${disabled ? 'disabled' : ''}>${esc(guideDraft)}</textarea></label>` : ''}
           <div class="manager-proposal-actions">
             ${actionable ? `<button type="button" data-manager-apply-action="${escAttr(actionId)}" ${disabled ? 'disabled' : ''}>${pendingOp === 'apply' ? 'Applying...' : (action?.failedAt ? 'Retry Apply' : 'Apply')}</button>` : ''}
             ${actionable ? `<button type="button" data-manager-reject-action="${escAttr(actionId)}" ${disabled ? 'disabled' : ''}>${pendingOp === 'reject' ? 'Rejecting...' : 'Reject'}</button>` : ''}
@@ -2048,13 +2075,18 @@ function renderManagerDock(){
     }).join('')
     : `<div class="manager-dock-empty">${managerLlmAuditBusy ? 'Loading proposal audit trail...' : 'No audit rows yet. Manager proposals and changes will be recorded here.'}</div>`;
 
-  const headSettingsLabel = connectionExpanded ? 'Hide Settings' : 'Show Settings';
+  const discoverable = !['codex','anthropic'].includes(activeProvider);
+  const currentCatalog = managerModelCatalog.provider === activeProvider ? managerModelCatalog : null;
+  const modelField = `data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="model"`;
+  const modelOptions = [...new Set([draftProvider.model, ...(currentCatalog?.models || [])].filter(Boolean))];
+  const modelControl = currentCatalog?.models.length && !currentCatalog.manual
+    ? `<select ${modelField} aria-label="Model">${modelOptions.map(model => `<option value="${escAttr(model)}" ${model === draftProvider.model ? 'selected' : ''}>${esc(model)}</option>`).join('')}</select><button type="button" data-manager-model-manual>Enter ID</button>`
+    : `<input type="text" value="${escAttr(draftProvider.model || '')}" ${modelField} placeholder="Model ID" aria-label="Model">`;
   const connectionSection = `
-      <div class="manager-dock-section ${connectionExpanded ? '' : 'is-collapsed'}" data-manager-section="connection">
+      <div class="manager-dock-section" data-manager-section="connection">
         <div class="manager-dock-section-head">
           <div>
-            <div class="manager-dock-section-title">Manager Settings</div>
-            <div class="manager-dock-section-meta">${connectionReady ? 'Saved connection settings.' : 'Set the local or hosted manager connection.'}</div>
+            <div class="manager-dock-section-title">Connection</div>
           </div>
         </div>
         <div class="manager-dock-section-content">
@@ -2062,13 +2094,15 @@ function renderManagerDock(){
             <label class="manager-field full"><span>Active Provider</span><select data-manager-config-field="activeProvider">${providerOptions}</select></label>
             <label class="manager-field"><span>Provider State</span><select data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="enabled">${enabledOptions}</select></label>
             <div class="manager-field"><span>Saved Key</span><div class="manager-dock-note">${esc(connectionNote)}</div></div>
-            <label class="manager-field full"><span>Model</span><input type="text" value="${escAttr(draftProvider.model || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="model" placeholder="model id"></label>
+            <div class="manager-field full"><span>Model</span><div class="manager-dock-model-control">${modelControl}
+              ${discoverable ? `<button type="button" data-manager-list-models ${activeProvider !== savedActiveProvider || currentCatalog?.busy ? 'disabled' : ''}>${currentCatalog?.busy ? 'Loading…' : 'List models'}</button>` : ''}
+            </div>${currentCatalog?.error ? `<div role="status" class="manager-dock-note warn">${esc(currentCatalog.error)}</div>` : ''}</div>
             <label class="manager-field full"><span>Chat endpoint URL</span><input type="text" value="${escAttr(draftProvider.endpointUrl || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="endpointUrl" placeholder="https://your-provider/v1/chat/completions" ${activeProvider === 'surplusai' ? 'readonly' : ''}></label>
             <label class="manager-field full"><span>API Key / Token</span><input type="password" value="${escAttr(draftProvider.apiKey || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="apiKey" placeholder="leave blank to keep saved key"></label>
           </div>
           <div class="manager-dock-actions">
             <button type="button" data-manager-save-config>Save Connection</button>
-            <button type="button" data-manager-auto-local ${managerLocalSetupState?.busy ? 'disabled' : ''}>Detect Ollama</button>
+            ${activeProvider === 'ollama' ? `<button type="button" data-manager-auto-local ${managerLocalSetupState?.busy ? 'disabled' : ''}>Detect Ollama</button>` : ''}
             <button type="button" data-manager-reset-session>Reset Session</button>
             <button type="button" data-manager-clear-key="${escAttr(activeProvider)}">Clear Saved Key</button>
           </div>
@@ -2077,21 +2111,10 @@ function renderManagerDock(){
       </div>`;
 
   const chatSection = `
-      <div class="manager-dock-section ${chatExpanded ? '' : 'is-collapsed'}" data-manager-section="chat">
-        <div class="manager-dock-section-head">
-          <div>
-            <div class="manager-dock-section-title">Co-Manager Chat</div>
-            <div class="manager-dock-section-meta">${connectionReady ? 'Live conversation inside Agent 1.' : 'This opens automatically after the manager connection is saved.'}</div>
-          </div>
-        </div>
+      <div class="manager-dock-section" data-manager-section="chat">
         <div class="manager-dock-section-content">
           ${statusNote ? `<div class="manager-dock-note ${statusNote.tone}">${esc(statusNote.text)}</div>` : ''}
-          <div class="manager-dock-log${chatExpanded ? '' : ' is-short'}" style="margin-top:${statusNote ? '0' : '2px'}">${historyHtml}</div>
-          <div class="manager-field full" style="margin-top:10px"><span>Message</span><textarea data-manager-chat-draft placeholder="Ask what the agent sees, why it is blocked, or what it should focus on next." ${connectionReady ? '' : 'disabled'}>${esc(managerLlmDraft)}</textarea></div>
-          <div class="manager-dock-actions">
-            <button type="button" data-manager-send-chat ${sendDisabled ? 'disabled' : ''}>${llmState.busy ? 'Thinking...' : 'Send to Manager'}</button>
-            <button type="button" data-manager-bootstrap ${(!connectionReady || !!llmState.busy || !!managerLlmConfigDraftDirty) ? 'disabled' : ''}>Startup Brief</button>
-          </div>
+          <div class="manager-dock-log">${historyHtml}</div>
         </div>
       </div>`;
 
@@ -2099,8 +2122,7 @@ function renderManagerDock(){
       <div class="manager-dock-section" data-manager-section="proposals">
         <div class="manager-dock-section-head">
           <div>
-            <div class="manager-dock-section-title">Bounded Proposals</div>
-            <div class="manager-dock-section-meta">Approve, reject, or guide the current queue. Hidden items still remain in the audit trail.</div>
+            <div class="manager-dock-section-title">Proposals</div>
           </div>
         </div>
         <div class="manager-dock-section-content">
@@ -2112,8 +2134,7 @@ function renderManagerDock(){
       <div class="manager-dock-section" data-manager-section="audit">
         <div class="manager-dock-section-head">
           <div>
-            <div class="manager-dock-section-title">Proposal Audit Trail</div>
-            <div class="manager-dock-section-meta">Every proposal, guide, apply, reject, and snapshot is recorded here.</div>
+            <div class="manager-dock-section-title">Activity</div>
           </div>
           <button type="button" class="manager-section-toggle" data-manager-refresh-audit ${managerLlmAuditBusy ? 'disabled' : ''}>${managerLlmAuditBusy ? 'Refreshing...' : 'Refresh Audit'}</button>
         </div>
@@ -2126,19 +2147,25 @@ function renderManagerDock(){
     <div class="manager-dock-head">
       <div class="manager-dock-head-top">
         <div class="manager-dock-head-copy">
-          <div class="manager-dock-kicker">Embedded Manager</div>
-          <div class="manager-dock-title">Agent 1 Co-Manager</div>
+          <div class="manager-dock-title">Co-manager</div>
         </div>
         <div class="manager-dock-head-actions">
-          <button type="button" class="manager-section-toggle" data-manager-head-settings>${headSettingsLabel}</button>
+          <a href="/docs/doctrine-course/index.html" target="_blank" rel="noopener">Course</a>
         </div>
       </div>
       <div class="manager-dock-status">
         <span class="pill ${llmState.busy ? 'warn' : connectionReady ? 'ok' : ''}">${headStatusLabel}</span>
+        ${automaticApproval ? `<label class="manager-dock-toggle" title="Automatically apply small ranking changes. Other proposals require your approval."><input type="checkbox" data-manager-approve-for-me ${llmState.config.autoApply ? 'checked' : ''} ${managerApprovalBusy ? 'disabled' : ''}>Approve for me</label>` : ''}
+        ${managerApprovalError ? `<span role="status" class="manager-dock-note red">${esc(managerApprovalError)}</span>` : ''}
       </div>
+      <nav class="manager-dock-tabs" aria-label="Co-manager views">${[['chat','Chat'],['proposals',pendingCount ? `Proposals (${pendingCount})` : 'Proposals'],['audit','Activity'],['settings','Settings']].map(([id,label])=>`<button type="button" data-manager-view="${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</nav>
     </div>
-    <div class="manager-dock-body">
-      ${connectionSection}${chatSection}${proposalSection}${auditSection}
+    <div class="manager-dock-body" data-view="${view}">
+      ${{chat:chatSection,proposals:proposalSection,audit:auditSection,settings:connectionSection}[view]}
+    </div>
+    <div class="manager-dock-footer">
+      <textarea aria-label="Message the co-manager" data-manager-chat-draft placeholder="Message the co-manager" ${connectionReady ? '' : 'disabled'}>${esc(managerLlmDraft)}</textarea>
+      <div class="manager-dock-actions"><button type="button" data-manager-send-chat ${sendDisabled ? 'disabled' : ''}>${llmState.busy ? 'Thinking…' : 'Send'}</button></div>
     </div>`;
 
   const fingerprint = JSON.stringify({
@@ -2158,12 +2185,74 @@ function renderManagerDock(){
     connectionReady,
     connectionExpanded,
     chatExpanded,
+    view, automaticApproval, autoApply:llmState.config.autoApply, managerApprovalBusy, managerApprovalError, managerModelCatalog,
     localSetupMessage: managerLocalSetupState?.message || '',
   });
   if (managerDockFingerprint === fingerprint) return;
-  root.innerHTML = html;
+  updateManagerDockDom(root, html);
   managerDockFingerprint = fingerprint;
   restoreManagerDockUiState(root, uiState);
+}
+
+function updateManagerDockDom(root, html){
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const currentFooter = root.querySelector('.manager-dock-footer');
+  if (!currentFooter) { root.replaceChildren(template.content); return; }
+  for (const selector of ['.manager-dock-head','.manager-dock-body']) {
+    const current = root.querySelector(selector);
+    const update = template.content.querySelector(selector);
+    if (current?.outerHTML !== update?.outerHTML) current?.replaceWith(update);
+  }
+  const field = currentFooter.querySelector('[data-manager-chat-draft]');
+  const nextField = template.content.querySelector('[data-manager-chat-draft]');
+  if (field.value !== nextField.value) field.value = nextField.value;
+  field.disabled = nextField.disabled;
+  const button = currentFooter.querySelector('[data-manager-send-chat]');
+  const nextButton = template.content.querySelector('[data-manager-send-chat]');
+  if (button.textContent !== nextButton.textContent) button.textContent = nextButton.textContent;
+  button.disabled = nextButton.disabled;
+}
+
+async function setManagerAutomaticApproval(enabled){
+  if (managerApprovalBusy) return;
+  managerApprovalBusy = true;
+  managerApprovalError = '';
+  renderManagerDock();
+  try {
+    const {state} = await postJson('/api/manager/llm/config', {autoApply:enabled});
+    setManagerLlmStateClient(state);
+    if (managerLlmConfigDraft) managerLlmConfigDraft.autoApply = !!state.config.autoApply;
+  } catch (error) {
+    managerApprovalError = String(error?.message || 'Could not save approval preference.');
+  } finally {
+    managerApprovalBusy = false;
+    renderManagerDock();
+  }
+}
+
+async function fetchManagerModelCatalog(){
+  const saved = getManagerLlmStateClient()?.config;
+  const draft = ensureManagerLlmDraft();
+  if (!saved || !draft || managerModelCatalog.busy) return;
+  const provider = draft.activeProvider;
+  const config = draft.providers[provider];
+  if (provider !== saved.activeProvider || config.endpointUrl !== saved.providers[provider]?.endpointUrl || config.apiKey || config.clearApiKey) {
+    managerModelCatalog = {provider,models:[],busy:false,error:'Save the connection before listing models.',manual:true};
+    renderManagerDock();
+    return;
+  }
+  managerModelCatalog = {provider,models:[],busy:true,error:'',manual:false};
+  renderManagerDock();
+  try {
+    const result = await postJson('/api/manager/llm/models', {});
+    if (result.provider !== provider) throw new Error('The active provider changed.');
+    const models = Array.isArray(result.models) ? result.models : [];
+    managerModelCatalog = {provider,models,busy:false,error:models.length ? '' : 'No models listed. Enter a model ID.',manual:!models.length};
+  } catch (error) {
+    managerModelCatalog = {provider,models:[],busy:false,error:String(error?.message || 'Enter a model ID.'),manual:true};
+  }
+  renderManagerDock();
 }
 
 async function saveManagerLlmConfigFromDock(){
@@ -2205,7 +2294,9 @@ async function sendManagerLlmChat(){
   const message = String(managerLlmDraft || '').trim();
   if (!message) return;
   const llmState = getManagerLlmStateClient();
+  if (!managerConnectionReadyFromState(llmState) || llmState.busy || managerLlmConfigDraftDirty) return;
   const hadAssistantReply = managerHasAssistantReply(llmState);
+  managerDockView = 'chat';
   managerLlmDraft = '';
   if (llmState) {
     const optimistic = JSON.parse(JSON.stringify(llmState));
@@ -2220,7 +2311,15 @@ async function sendManagerLlmChat(){
     setManagerLlmStateClient(optimistic, false);
   }
   renderManagerDock();
-  const payload = await postJson('/api/manager/llm/chat', { message });
+  let payload;
+  try {
+    payload = await postJson('/api/manager/llm/chat', { message });
+  } catch (error) {
+    managerLlmDraft ||= message;
+    setManagerLlmStateClient({...llmState,busy:false,lastError:String(error?.message || 'Could not send message.')});
+    renderManagerDock();
+    return;
+  }
   if (payload?.state) setManagerLlmStateClient(payload.state, false);
   if (payload?.ok === false) {
     managerLlmDraft = message;
@@ -2527,34 +2626,41 @@ function effectiveManagerChatExpanded(connectionReady){
 }
 
 function setManagerDockSectionExpanded(section, expanded){
-  if (section === 'connection') managerDockConnectionExpanded = !!expanded;
-  if (section === 'chat') managerDockChatExpanded = !!expanded;
+  if (section === 'connection') {
+    managerDockConnectionExpanded = !!expanded;
+    managerDockView = expanded ? 'settings' : 'chat';
+  }
+  if (section === 'chat') {
+    managerDockChatExpanded = !!expanded;
+    if (expanded) managerDockView = 'chat';
+  }
   renderManagerDock();
   renderManagerDockChrome();
 }
 
 function captureManagerDockUiState(root){
   const body = root?.querySelector('.manager-dock-body');
-  const log = root?.querySelector('.manager-dock-log');
   const proposals = root?.querySelector('.manager-proposals');
   const audit = root?.querySelector('.manager-audit-log');
-  const activeField = root?.querySelector('[data-manager-chat-draft], [data-manager-guide-draft]') && root.contains(document.activeElement)
-    ? document.activeElement
-    : null;
+  const activeField = root?.contains(document.activeElement) ? document.activeElement : null;
   const activeFieldDatasetKey = activeField?.matches?.('[data-manager-chat-draft]')
     ? 'data-manager-chat-draft'
     : activeField?.matches?.('[data-manager-guide-draft]')
       ? 'data-manager-guide-draft'
-      : '';
+      : activeField?.matches?.('input[data-manager-provider-field],textarea[data-manager-provider-field]') ? 'data-manager-provider-field' : '';
   const activeFieldDatasetValue = activeFieldDatasetKey ? String(activeField.getAttribute(activeFieldDatasetKey) || '') : '';
+  const bodyTop = body?.getBoundingClientRect().top ?? 0;
+  const anchor = Array.from(body?.querySelectorAll('[data-manager-message-id]') || []).find(row=>row.getBoundingClientRect().bottom > bodyTop);
   return {
     bodyTop: body?.scrollTop || 0,
-    logTop: log?.scrollTop || 0,
-    logStickBottom: !!log && Math.abs((log.scrollHeight - log.clientHeight) - log.scrollTop) <= 10,
+    view: body?.dataset.view,
+    chatStickBottom: body?.dataset.view === 'chat' && body.scrollHeight - body.clientHeight - body.scrollTop <= 24,
     proposalsTop: proposals?.scrollTop || 0,
     auditTop: audit?.scrollTop || 0,
     activeFieldDatasetKey,
     activeFieldDatasetValue,
+    anchorId: anchor?.dataset.managerMessageId,
+    anchorTop: anchor ? anchor.getBoundingClientRect().top - bodyTop : null,
     activeFieldSelectionStart: activeField && Number.isFinite(activeField.selectionStart) ? activeField.selectionStart : null,
     activeFieldSelectionEnd: activeField && Number.isFinite(activeField.selectionEnd) ? activeField.selectionEnd : null,
   };
@@ -2563,20 +2669,25 @@ function captureManagerDockUiState(root){
 function restoreManagerDockUiState(root, state){
   if (!root || !state) return;
   const body = root.querySelector('.manager-dock-body');
-  const log = root.querySelector('.manager-dock-log');
   const proposals = root.querySelector('.manager-proposals');
   const audit = root.querySelector('.manager-audit-log');
   const activeField = state.activeFieldDatasetKey
     ? root.querySelector(`[${state.activeFieldDatasetKey}="${escAttr(state.activeFieldDatasetValue || '')}"]`)
-    : root.querySelector('[data-manager-chat-draft]');
+    : null;
   requestAnimationFrame(() => {
-    if (body && !activeField) body.scrollTop = state.bodyTop || 0;
+    if (body?.isConnected) {
+      if (body.dataset.view === 'chat' && (state.chatStickBottom || state.view !== 'chat')) body.scrollTop = body.scrollHeight;
+      else {
+        body.scrollTop = body.dataset.view === state.view ? state.bodyTop || 0 : 0;
+        if (state.anchorId && body.dataset.view === 'chat') {
+          const row = body.querySelector(`[data-manager-message-id="${CSS.escape(state.anchorId)}"]`);
+          if (row) body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top - state.anchorTop;
+        }
+      }
+    }
     if (proposals) proposals.scrollTop = state.proposalsTop || 0;
     if (audit) audit.scrollTop = state.auditTop || 0;
-    if (log) {
-      log.scrollTop = state.logStickBottom ? Math.max(0, log.scrollHeight - log.clientHeight) : (state.logTop || 0);
-    }
-    if (activeField) {
+    if (activeField?.isConnected && document.activeElement !== activeField && document.activeElement === document.body) {
       activeField.focus({ preventScroll:true });
       if (Number.isFinite(state.activeFieldSelectionStart) && Number.isFinite(state.activeFieldSelectionEnd)) {
         activeField.setSelectionRange(state.activeFieldSelectionStart, state.activeFieldSelectionEnd);
@@ -2647,11 +2758,25 @@ function queueManagerEventNotice(event){
   if (managerDockMode === 'hidden') pushManagerEventCallout(event);
 }
 
+function surplusEventRetryDelay(error){
+  const status = /\bSurplus Intelligence HTTP (\d{3})\b/.exec(String(error || ''))?.[1];
+  if (status === '402' || status === '429') return 30 * 60_000;
+  if (status === '401' || status === '403') return 60 * 60_000;
+  return 0;
+}
+
 async function flushPendingManagerEventNotices(){
   if (getManagerLlmStateClient()?.experiment?.active) {pendingManagerEventNotices.length=0;return;}
   if (managerEventFlushInFlight || !pendingManagerEventNotices.length) return;
   const llmState = getManagerLlmStateClient();
   if (!managerConnectionReadyFromState(llmState) || llmState?.busy || !managerHasAssistantReply(llmState)) return;
+  const surplus = llmState.config?.activeProvider === 'surplusai';
+  if (surplus) {
+    const delay = surplusEventRetryDelay(llmState.lastError);
+    const updatedAt = Date.parse(llmState.lastUpdatedAt);
+    const existingRetryAt = delay && Number.isFinite(updatedAt) ? updatedAt + delay : 0;
+    if (Date.now() < Math.max(surplusEventRetryAt, existingRetryAt)) return;
+  }
   const batch = pendingManagerEventNotices.slice(0, 3);
   const message = [
     'SYSTEM EVENT NOTICE FOR AGENT 1',
@@ -2664,9 +2789,12 @@ async function flushPendingManagerEventNotices(){
     const payload = await postJson('/api/manager/llm/chat', { message });
     if (payload?.state) setManagerLlmStateClient(payload.state, false);
     if (payload?.ok === false) throw new Error(String(payload?.error || 'Manager event notice failed'));
+    if (surplus) surplusEventRetryAt = 0;
     pendingManagerEventNotices.splice(0, batch.length);
     renderAll();
   } catch (err) {
+    const delay = surplus ? surplusEventRetryDelay(err?.message) : 0;
+    if (delay) surplusEventRetryAt = Date.now() + delay;
     console.warn('manager event notice failed', err);
   } finally {
     managerEventFlushInFlight = false;
@@ -2779,6 +2907,7 @@ function buildStartupSharedPanelsHtml(snapshot){
 
 function openManagerConnection(){
   managerDockConnectionExpanded = true;
+  managerDockView = 'settings';
   setManagerDockMode('full');
   renderManagerDock();
   document.getElementById('welcomeModal')?.classList.add('hidden');
@@ -8435,6 +8564,19 @@ document.getElementById("ctlResetScores").addEventListener("click", () => { setS
 });
 
 document.addEventListener('click', (e) => {
+  const viewButton = e.target.closest('[data-manager-view]');
+  if (viewButton) {
+    managerDockView = viewButton.dataset.managerView;
+    renderManagerDock();
+    if (managerDockView === 'audit') maybeRefreshManagerLlmAudit(true).catch(console.error);
+    return;
+  }
+  if (e.target.closest('[data-manager-list-models]')) { fetchManagerModelCatalog().catch(console.error); return; }
+  if (e.target.closest('[data-manager-model-manual]')) {
+    managerModelCatalog.manual = true;
+    renderManagerDock();
+    return;
+  }
   const headSettingsBtn = e.target.closest('[data-manager-head-settings]');
   if (headSettingsBtn) {
     e.preventDefault();
@@ -8484,7 +8626,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   const saveBtn = e.target.closest('[data-manager-save-config]');
-  if (saveBtn) { e.preventDefault(); saveManagerLlmConfigAndBootstrap().catch(console.error); return; }
+  if (saveBtn) { e.preventDefault(); saveManagerLlmConfigFromDock().catch(console.error); return; }
   const resetBtn = e.target.closest('[data-manager-reset-session]');
   if (resetBtn) { e.preventDefault(); resetManagerLlmSessionFromDock().catch(console.error); return; }
   const clearKeyBtn = e.target.closest('[data-manager-clear-key]');
@@ -8550,6 +8692,10 @@ document.addEventListener('input', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-manager-approve-for-me]')) {
+    setManagerAutomaticApproval(e.target.checked).catch(console.error);
+    return;
+  }
   const providerField = e.target.closest('[data-manager-provider-field]');
   if (providerField) updateManagerLlmProviderDraftField(providerField);
   const configField = e.target.closest('[data-manager-config-field]');
@@ -8564,6 +8710,11 @@ document.addEventListener('change', (e) => {
       }
     }
   }
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || !event.target.matches('[data-manager-chat-draft]')) return;
+  event.preventDefault();
+  sendManagerLlmChat().catch(console.error);
 });
 loadManagerDockMode();
 loadOnboardingGuideCollapsed();

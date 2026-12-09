@@ -95,6 +95,7 @@ export type PublicManagerLlmConfig = {
 
 export type PublicManagerLlmState = Omit<ManagerLlmState, "config"> & {
   config: PublicManagerLlmConfig;
+  supportsAutomaticApproval: boolean;
 };
 
 export type ManagerChatProposal = {

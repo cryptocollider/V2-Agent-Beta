@@ -36,9 +36,11 @@ Use a separate data directory and monitor port for each independent wallet. The 
 
 ## Optional AI manager
 
-Open the manager panel, then connection settings. Select Venice, OpenRouter, OpenAI-compatible, existing Ollama or Codex; choose a model available to your account and test the connection. All providers begin disabled and autoApply remains off. Model availability, credits and allowance are provider/account-specific. No inference or paid account is needed for ordinary deterministic play.
+Open the co-manager’s **Settings**. Select Venice, OpenRouter, Surplus Intelligence, OpenAI-compatible, an existing Ollama service, or Codex. Save the connection and use **List models** when the provider exposes a catalog. You can enter a model ID directly. Agent 1 can play with the co-manager disconnected.
 
-Prefer `OPENROUTER_API_KEY`, `VENICE_API_KEY` or `OPENAI_API_KEY` through the provider's `apiKeyEnv` configuration; credential values are resolved only when invoked and are not part of the release. Ollama detection probes an already running local service and installed models; it does not install software or download models. Generic local compatibility detection checks local model-list endpoints.
+**Approve for me** starts on for new public Fuji profiles. It applies small, time-limited ranking changes and records the decision in **Activity**. Other changes stay in **Proposals** for manual review. Existing profiles retain their saved choice. Open **Course** to learn first-throw mechanics and see annotated strategy replays.
+
+For environment-based credentials, set the provider’s `apiKeyEnv` to `OPENROUTER_API_KEY`, `VENICE_API_KEY`, `OPENAI_API_KEY`, or `SURPLUS_API_KEY` as appropriate. **Detect Ollama** lists models on a running local service.
 
 Codex needs a locally installed CLI signed in through ChatGPT; verify with `codex login status`. The adapter rejects API-key authentication and does not fall back to the OpenAI API. It sends a bounded public advisory snapshot, disables tools and uses a temporary read-only working directory. Advisory requests default to low reasoning effort. Research runs can select the model and reasoning effort for each manager.
 

@@ -58,6 +58,9 @@ import {
 } from "../llm/audit.js";
 import { autoDetectLocalManagerProvider } from "../llm/autodetect.js";
 import { runManagerConversation } from "../llm/session.js";
+import { prepareAutomaticManagerAction } from "../llm/auto-approval.js";
+import { listManagerModels } from "../llm/model-catalog.js";
+import type { ManagerLlmAction } from "../llm/types.js";
 import {
   applyManagerLlmAction,
   buildManagerStatePayload,
@@ -466,7 +469,9 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
   const staticDir = cfg.staticDir ?? process.cwd();
   const bridge = cfg.bridge ?? {};
 
-  await initManagerLlmState(dataDir);
+  const publicTestnet = (settings: Awaited<ReturnType<typeof loadSettings>>) => settings.publicRc1?.profile === PUBLIC_RC1.profile &&
+    settings.rpc === PUBLIC_RC1.rpc && settings.expectedNetworkDomain === PUBLIC_RC1.domain;
+  await initManagerLlmState(dataDir, publicTestnet(await loadSettings(dataDir)));
   await initManagerLlmAudit(dataDir);
   const defaultMonitorFile = await resolveDefaultMonitorFile(staticDir);
   const historySummary = new HistorySummaryReader(
@@ -475,8 +480,46 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
     path.join(dataDir, "runs.jsonl"),
   );
   let managerLlmRequestInFlight = false;
+  const applyingManagerActions = new Set<string>();
   let mapPrioritySaveQueue: Promise<unknown> = Promise.resolve();
   let publicProxyInFlight=0;
+
+  async function applyManagerProposal(action: ManagerLlmAction, automatic = false) {
+    if (applyingManagerActions.has(action.id)) throw new Error("This proposal is already being applied.");
+    const current = getManagerLlmState().pendingActions.find(entry => entry.id === action.id);
+    if (!current || current.appliedAt || current.rejectedAt || current.hiddenAt) throw new Error("This proposal is already closed.");
+    applyingManagerActions.add(action.id);
+    try {
+      const snapshot = await captureManagerLlmActionSnapshot(dataDir, bridge);
+      const applied = await applyManagerLlmAction(action, dataDir, bridge);
+      const appliedAt = new Date().toISOString();
+      await updateManagerLlmAction(action.id, { appliedAt, failedAt: null, failure: null });
+      await appendManagerLlmAuditEntry({
+        actionId: action.id, event: "applied", title: action.title, note: action.why,
+        action: { ...action, appliedAt }, snapshot, result: { ...applied, approval: automatic ? "automatic" : "manual" },
+      });
+      return applied;
+    } finally {
+      applyingManagerActions.delete(action.id);
+    }
+  }
+
+  async function autoApproveManagerProposal(actions: ManagerLlmAction[]) {
+    if (!actions.length || !getManagerLlmState().config.autoApply) return;
+    if (!publicTestnet(await loadSettings(dataDir))) return;
+    const experiment = await safeReadJson(path.join(dataDir, "manager-experiment.json"));
+    if (experiment?.active && Date.parse(experiment.stopAt) > Date.now()) return;
+    const approved = actions.map(action => prepareAutomaticManagerAction(action)).find(action => action !== null);
+    if (!approved) return;
+    try {
+      await applyManagerProposal(approved, true);
+    } catch {
+      const failure = "Automatic approval could not apply this ranking change. Review the proposal.";
+      await updateManagerLlmAction(approved.id, { failedAt: new Date().toISOString(), failure });
+      await appendManagerLlmAuditEntry({actionId:approved.id,event:"apply_failed",title:approved.title,note:failure,
+        action:approved,snapshot:null,result:{approval:"automatic"}});
+    }
+  }
 
   const server = http.createServer((req, res) => {
     void (async () => {
@@ -1053,6 +1096,20 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
       return;
     }
 
+    if (url.pathname === "/api/manager/llm/models" && req.method === "POST") {
+      try {
+        assertSameOriginJsonMutation(req);
+        const { config } = getManagerLlmState();
+        const models = await listManagerModels(config.activeProvider, config.providers[config.activeProvider]);
+        sendJson(res, 200, { ok: true, provider: config.activeProvider, models });
+      } catch (error) {
+        const message = error instanceof Error && /^(Use the|Model discovery|Enter a model|The provider)/.test(error.message)
+          ? error.message : "The provider model list is unavailable. Enter a model ID.";
+        sendJson(res, 400, { ok: false, error: message });
+      }
+      return;
+    }
+
     if (url.pathname === "/api/manager/llm/autodetect" && req.method === "POST") {
       try {
         const json = await readJsonBody(req).catch(() => ({}));
@@ -1137,6 +1194,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
             result: null,
           });
         }
+        await autoApproveManagerProposal(conversation.actions);
         await setManagerLlmResponseMeta(llmState.config.activeProvider, conversation.summary);
         await setManagerLlmBusy(false);
         managerLlmRequestInFlight = false;
@@ -1165,6 +1223,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
         if (!actionId) throw new Error("missing actionId");
         const action = getManagerLlmState().pendingActions.find((entry) => entry.id === actionId);
         if (!action) throw new Error(`unknown actionId: ${actionId}`);
+        if (applyingManagerActions.has(actionId) || action.appliedAt) throw new Error("This proposal has already been approved.");
         await updateManagerLlmAction(action.id, {
           rejectedAt: new Date().toISOString(),
           rejection: note || "Rejected by operator.",
@@ -1263,6 +1322,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
             result: null,
           });
         }
+        await autoApproveManagerProposal(conversation.actions);
         await appendManagerLlmAuditEntry({
           actionId: action.id,
           event: "guided",
@@ -1299,26 +1359,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
         if (!actionId) throw new Error("missing actionId");
         const action = getManagerLlmState().pendingActions.find((entry) => entry.id === actionId);
         if (!action) throw new Error(`unknown actionId: ${actionId}`);
-        const snapshot = await captureManagerLlmActionSnapshot(dataDir, bridge);
-        const applied = await applyManagerLlmAction(action, dataDir, bridge);
-        const appliedAt = new Date().toISOString();
-        await updateManagerLlmAction(action.id, {
-          hiddenAt: null,
-          appliedAt: new Date().toISOString(),
-          rejectedAt: null,
-          rejection: null,
-          failedAt: null,
-          failure: null,
-        });
-        await appendManagerLlmAuditEntry({
-          actionId: action.id,
-          event: "applied",
-          title: action.title,
-          note: action.why,
-          action: { ...action, appliedAt },
-          snapshot,
-          result: applied,
-        });
+        const applied = await applyManagerProposal(action);
         await setManagerLlmError(null);
         sendJson(res, 200, {
           ok: true,
@@ -1327,8 +1368,8 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
           managerState: await buildManagerStatePayload(dataDir, bridge),
         });
       } catch (err) {
-        if (actionId) {
-          const failedAction = getManagerLlmState().pendingActions.find((entry) => entry.id === actionId) || null;
+        const failedAction = getManagerLlmState().pendingActions.find((entry) => entry.id === actionId);
+        if (failedAction && !failedAction.appliedAt && !failedAction.rejectedAt && !failedAction.hiddenAt && !applyingManagerActions.has(actionId)) {
           await updateManagerLlmAction(actionId, {
             failedAt: new Date().toISOString(),
             failure: String(err),

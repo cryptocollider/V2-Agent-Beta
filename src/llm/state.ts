@@ -21,6 +21,7 @@ const MAX_ACTIONS = 18;
 let dataDir = "./data";
 let managerLlmState: ManagerLlmState = buildDefaultManagerLlmState();
 let stateUpdateQueue: Promise<void> = Promise.resolve();
+let supportsAutomaticApproval = false;
 
 type ProviderConfigPatch = Partial<ManagerLlmProviderConfig> & {
   clearApiKey?: boolean;
@@ -58,12 +59,14 @@ function normalizeProviderConfig(
   if(apiKeyEnv&&!["OPENROUTER_API_KEY","VENICE_API_KEY","OPENAI_API_KEY","SURPLUS_API_KEY"].includes(apiKeyEnv))throw Error("Use a dedicated supported LLM API-key environment reference");
   if(apiKeyEnv==="SURPLUS_API_KEY"&&fallback.apiKeyEnv!=="SURPLUS_API_KEY")
     throw Error("SURPLUS_API_KEY is only available to Surplus Intelligence.");
+  const reasoningEffort = value?.reasoningEffort ?? fallback.reasoningEffort;
   return {
     enabled: value?.enabled == null ? fallback.enabled : !!value.enabled,
     model: model || fallback.model,
     endpointUrl: endpointUrl || fallback.endpointUrl,
     apiKey: apiKey || null,
     apiKeyEnv:apiKeyEnv||null,
+    ...(reasoningEffort && ["low", "medium", "high"].includes(reasoningEffort) ? { reasoningEffort } : {}),
     maxOutputTokens:Math.max(128,Math.min(2048,Math.trunc(Number(value?.maxOutputTokens??fallback.maxOutputTokens??768))||768)),
   };
 }
@@ -145,9 +148,9 @@ function normalizeActions(value: unknown): ManagerLlmAction[] {
     .slice(-MAX_ACTIONS);
 }
 
-function buildDefaultManagerLlmState(): ManagerLlmState {
+function buildDefaultManagerLlmState(defaultAutoApply = false): ManagerLlmState {
   return {
-    config: normalizeConfig(DEFAULT_MANAGER_LLM_CONFIG),
+    config: normalizeConfig({ ...DEFAULT_MANAGER_LLM_CONFIG, autoApply: defaultAutoApply }),
     history: [],
     pendingActions: [],
     busy: false,
@@ -207,6 +210,7 @@ function toPublicProviderConfig(config: ManagerLlmProviderConfig): PublicManager
     model: config.model,
     endpointUrl: config.endpointUrl,
     apiKeyEnv:config.apiKeyEnv??null,
+    reasoningEffort:config.reasoningEffort,
     maxOutputTokens:config.maxOutputTokens??768,
     ...masked,
     apiKeyConfigured:masked.apiKeyConfigured||!!(config.apiKeyEnv&&process.env[config.apiKeyEnv]),
@@ -224,8 +228,9 @@ function toPublicConfig(config: ManagerLlmConfig): PublicManagerLlmConfig {
   };
 }
 
-export async function initManagerLlmState(nextDataDir = "./data"): Promise<void> {
+export async function initManagerLlmState(nextDataDir = "./data", defaultAutoApply = false): Promise<void> {
   dataDir = nextDataDir;
+  supportsAutomaticApproval = defaultAutoApply;
   stateUpdateQueue = Promise.resolve();
   await mkdir(dataDir, { recursive: true });
   try {
@@ -236,9 +241,11 @@ export async function initManagerLlmState(nextDataDir = "./data"): Promise<void>
       managerLlmState.lastUpdatedAt = new Date().toISOString();
       await persistState();
     }
-  } catch {
-    managerLlmState = buildDefaultManagerLlmState();
-    await persistState();
+  } catch (error) {
+    const missing = (error as NodeJS.ErrnoException).code === "ENOENT";
+    managerLlmState = buildDefaultManagerLlmState(missing && defaultAutoApply);
+    if (missing) await persistState();
+    else managerLlmState.lastError = "Saved manager settings could not be read.";
   }
 }
 
@@ -248,6 +255,7 @@ export function getManagerLlmState(): ManagerLlmState {
 
 export function getPublicManagerLlmState(): PublicManagerLlmState {
   return {
+    supportsAutomaticApproval,
     ...clone(managerLlmState),
     config: toPublicConfig(managerLlmState.config),
   };
@@ -257,7 +265,10 @@ export async function saveManagerLlmConfig(patch: ManagerLlmConfigPatch): Promis
   await updateState((current) => {
     const next = clone(current);
     if (patch.activeProvider !== undefined) next.config.activeProvider = normalizeProviderId(patch.activeProvider);
-    if (patch.autoApply !== undefined) next.config.autoApply = !!patch.autoApply;
+    if (patch.autoApply !== undefined) {
+      if (typeof patch.autoApply !== "boolean") throw new Error("Approve for me requires a boolean setting.");
+      next.config.autoApply = patch.autoApply;
+    }
     const providerPatches = patch.providers ?? {};
     MANAGER_LLM_PROVIDER_IDS.forEach((providerId) => {
       const providerPatch = providerPatches[providerId];

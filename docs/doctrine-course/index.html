@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collider doctrine course</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1320;color:#e4eff8;line-height:1.6}
+    body{margin:0}main{max-width:72ch;margin:auto;padding:clamp(20px,5vw,64px)}
+    h1,h2{line-height:1.2}h1{font-size:clamp(2rem,6vw,3.5rem);margin:.6rem 0 1rem}h2{font-size:1.4rem;margin-top:0}
+    p,ul,ol{margin:.7rem 0}a{color:#87e5ff;text-underline-offset:3px}nav{display:flex;gap:.5rem 1rem;flex-wrap:wrap}
+    section{padding:1.3rem 0;border-top:1px solid #34506a;margin-top:1.3rem}code{font-size:.91em}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Collider doctrine course</h1>
+  <p>Start with one throw. Learn to read the replay, then practise choosing and testing a strategy under live competition.</p>
+  <nav aria-label="Course units"><a href="#first">First throw</a><a href="#board">Read the board</a><a href="#repeat">Repeat a shot</a><a href="#compete">Compete</a><a href="#verify">Verify a sequence</a><a href="#doctrines">Choose a doctrine</a><a href="replay-lab.html">Open Replay Lab</a></nav>
+  <section id="first">
+    <h2>First throw</h2>
+    <ol>
+      <li>From your own Agent 1 directory, run <code>npm ci</code> and <code>npm run start:rc1</code>. Choose an eligible game in the monitor.</li>
+      <li>Identify WIN, draw and loss areas. Check the supported asset and stake. Compare the simulated entry position, angle, speed and spin.</li>
+      <li>Follow the accepted throw into settlement. Record its finish, entry-to-exit frames, stake, return and points. Compare the original forecast with the replay.</li>
+    </ol>
+    <p>HPS measures forecast quality. Net CLC is return minus stake. ROI divides net by stake. Points record ladder events.</p>
+  </section>
+  <section id="board">
+    <h2>Read the board</h2>
+    <p><a href="replay-lab.html#3f088916ea001ec5">Watch a throw open both flippers</a>. Trace the guards before and after contact. Then <a href="replay-lab.html#a3b077b94203a643">compare two finishes</a> into the same hole using frames alive. Check the current map threshold for a slammer.</p>
+  </section>
+  <section id="repeat">
+    <h2>Repeat a shot</h2>
+    <p><a href="replay-lab.html#358937a30072bcc0">Repeat a WIN lane</a> and <a href="replay-lab.html#a91babfdfe1bd6c3">test what transfers to Classic</a>. Separate moving-block rebounds, flipper phase and the launch controls. Re-simulate examples on the current board before using them live.</p>
+  </section>
+  <section id="compete">
+    <h2>Compete for an opening</h2>
+    <p><a href="replay-lab.html#9e6d7617ee4afbd4">Watch Peanut take a public opening</a>. Compare the opener’s cost with the follow-up return. <a href="replay-lab.html#c6e67a501bcd6d0f">Follow ToughNut through two WIN holes</a> to see how an alternate lane can preserve an opportunity.</p>
+  </section>
+  <section id="verify">
+    <h2>Verify a sequence</h2>
+    <p>Simulate an opener and at least two affordable follow-ups together. Compare the cheapest viable setup against a heavier option. After a public rival entry, search every WIN lane again and check that previous winners survive. Check successive flipper phases, current guard weight and blackhole position where applicable.</p>
+    <p><a href="replay-lab.html#80a588c5fbe473ce">Compare a Classic opener with the delayed replay</a>, then <a href="replay-lab.html#6b78d2caf6d8cae8">repeat on Moving Classic</a>. Keep real settlement separate from a replay scenario. Test a late loss-hole opening against its extra stake and its effect on earlier winners.</p>
+    <p>In a trained live comparison ToughNut scored 80.46 HPS over ten settled throws and earned +6.25 testnet CLC with two slammers. Peanut earned +32.95 testnet CLC on the shared boards. The slammers were fast finishes, and neither was a verified follow-up to ToughNut’s own opener.</p>
+  </section>
+  <section id="doctrines">
+    <h2>Choose a doctrine</h2>
+    <ul>
+      <li><strong>ToughNut:</strong> score the complete opening sequence. Prefer a fast robust route and keep useful near-slammers in the ranking.</li>
+      <li><strong>Peanut:</strong> place small entries across boards, react to public openings, and compare profit without the best board.</li>
+      <li><strong>NutJob:</strong> pair a sweep with an ordinary shot. Call the finish hole and frames alive, then repeat on a fresh board.</li>
+      <li><strong>Suggon:</strong> cross-check a public opening and a rival counter across maps. Compare simulation with map history before changing weights.</li>
+    </ul>
+    <p><a href="replay-lab.html">Replay Lab</a> · <a href="collider-training-replays.json">Settled replay observations</a></p>
+  </section>
+</main>
+</body>
+</html>

@@ -4,9 +4,11 @@ The loopback monitor serves monitor21.html at /, normally http://127.0.0.1:8787.
 
 ## UI and connection
 
-The manager panel contains connection settings, chat, proposals and the decision audit. Points & CLC is embedded in the same monitor navigation; Bank includes the agent address and on-chain name. Doctrine theses displays the same generated seed JSON used by fresh profiles and manager prompts. /research.html reads the local notebook; ordinary play need not have one.
+The co-manager keeps the composer at the bottom while **Chat**, **Proposals**, **Activity** and **Settings** have their own views. **Course** links to the training units and annotated Replay Lab. The manager prompt embeds the core exercises and the selected doctrine’s lessons.
 
-Choose Venice, OpenRouter, OpenAI-compatible, an already running Ollama installation or Codex. Test the connection before enabling optional inference. Local detection is read-only discovery, not provisioning. API-key values are local configuration, not part of a public snapshot; prefer apiKeyEnv. AI autoApply is off for new profiles.
+Choose Venice, OpenRouter, Surplus Intelligence, OpenAI-compatible, a running Ollama service, or Codex. Save the connection, then use **List models** or enter a model ID. Credentials stay in local configuration or the provider’s environment reference.
+
+**Approve for me** starts on for new public Fuji profiles and preserves existing choices. It can approve one small change to source or hole ranking per manager response. The ranking expires after 20 minutes and is recorded with an audit snapshot. Settings changes, exact candidates and target-game changes require manual approval. Controlled experiments keep their own approval policy.
 
 For Codex, sign in through ChatGPT and check `codex login status`. Select a model available to the account. Advisory calls default to low reasoning effort. Research runs can use low, medium or high effort. The adapter sends a bounded public snapshot, disables tools and validates the response schema. API-based providers use their own credentials and billing.
 
@@ -26,6 +28,7 @@ Read current state, effective settings, control, eligible game supply, durable a
 | POST /api/manager/preview | Keyless planning preview; no throw or wallet action |
 | GET /api/manager/research | Local scientific notebook and joined outcome summary |
 | GET /api/manager/llm | Redacted provider/conversation/proposal state |
+| POST /api/manager/llm/models | Model IDs from the saved connection |
 | GET /api/manager/llm/audit | Persisted proposal decisions |
 | GET /api/points/ledger | Spendable ladder points and balance context |
 | GET /api/points/quote | Live redemption quote |
