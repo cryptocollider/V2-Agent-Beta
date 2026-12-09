@@ -58,7 +58,7 @@ Points & CLC reads spendable points, current CLC and the full live redemption qu
 
 ## Explorer / HPS publishing
 
-Settings starts with Gamechain.info Explorer / HPS publishing. It is off for new profiles. Enable it to publish newly eligible **settled** reveal artifacts; review the disclosure of game/forecast traces. The separate **Send up to 100 existing reveals** action validates canonical settlement, commitment/CID binding and available history; it skips outbox duplicates and preserves the activation watermark. It does not sign or play. Use one publisher worker per profile. ACK means durable delivery/queue acceptance; independently verified HPS and actual pin retention are separate states.
+Open **Settings → Gamechain.info · HPS publishing** to enable publishing. It is off for new profiles. The checkbox publishes eligible settled reveals from forecasts committed after publishing was first enabled. Use **Send up to 100 existing reveals** to share earlier settled forecasts. Agent1 validates the settlement and skips reveals already in the outbox. The panel shows how many are queued locally, received by Gamechain.info, and HPS verified. When Gamechain.info is waiting to index a throw or settlement, Agent1 keeps the original reveal and retries delivery.
 
 ## Upgrading a source checkout
 

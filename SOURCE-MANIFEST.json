@@ -1,9 +1,9 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
   "version": "0.2.0-rc1.2",
-  "createdAt": "2026-12-09T10:07:50.096Z",
-  "sourceFingerprintSha256": "39d9317c9786c07566eb3d5a70c158fb393590cc6a91818ea18d34f3566c7524",
-  "upstreamCommit": "53889f5b355533c89866c0441af54f1df729d231",
+  "createdAt": "2026-12-09T10:30:33.154Z",
+  "sourceFingerprintSha256": "ba2d981c2084de3a545d7a73e7d599df720ca9b7e8ff26dd6a2601a1f4f307e9",
+  "upstreamCommit": "99d567cfd841e651d2b2579437d2f6c3d39b9080",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
   "files": [
@@ -139,8 +139,8 @@
     },
     {
       "path": "docs/RC1_QUICKSTART.md",
-      "bytes": 8181,
-      "sha256": "8f27fde9f9bc30e10c0e155fdf0434b688c5d6c61f92ebf3df2c74f408ebe7c8"
+      "bytes": 8166,
+      "sha256": "8842034c01a324078bd9b575e264237071c8eaaf3adc8853867a1ca29de2ea43"
     },
     {
       "path": "docs/RC1_RELEASE_2026-11-13.md",
@@ -169,8 +169,8 @@
     },
     {
       "path": "explorer-publishing.js",
-      "bytes": 2349,
-      "sha256": "e692a2e24d1da1548d3133d01931e530a7f73b061948660c4e136dc6d870ded6"
+      "bytes": 4389,
+      "sha256": "394c18bed808df133d8f53b6f65dd964d42425473d22cb7833906ba19ae76be0"
     },
     {
       "path": "img/AVAX.png",
@@ -1524,13 +1524,13 @@
     },
     {
       "path": "src/publisher/publisher.test.ts",
-      "bytes": 19665,
-      "sha256": "1503c139ae6ad66cae2f25d4ebc1b1f6778874fb4ea317125d12d8410eff6da4"
+      "bytes": 21419,
+      "sha256": "d1ca95b808a9fd1c1959c91569e69c741752dd1f34c02ed8c5a475028824dc41"
     },
     {
       "path": "src/publisher/publisher.ts",
-      "bytes": 26909,
-      "sha256": "7dde0965352462ad59511c3be20874ca72cb206ff238b591417b7e29fc83376b"
+      "bytes": 28080,
+      "sha256": "4a7dd0cff5c66212543641b917180f3af114fb77c47426e73d07414ea1e4d267"
     },
     {
       "path": "src/publisher/receipts.ts",
@@ -1660,7 +1660,7 @@
     {
       "path": "UPSTREAM-RECONCILIATION.json",
       "bytes": 17645,
-      "sha256": "dc94082ed4f7b338c2a33cc75dd06db1b7dffb5394077221e23717c6a0f5f64a"
+      "sha256": "c1faead56755bc3cb18e3038129dfa8b8dc7f8cd74990842c9dd38af9d85e21a"
     }
   ]
 }

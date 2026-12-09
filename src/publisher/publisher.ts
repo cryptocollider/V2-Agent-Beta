@@ -25,7 +25,19 @@ export function validateConfig(c:PublisherConfig){
   ensure(!c.enabled||c.targets.length>0||c.ipfs?.enabled,"enabled publisher requires a target or explicit IPFS transport");
 }
 export async function loadPublisherConfig(dir:string):Promise<PublisherConfig>{const c=await json(path.join(dir,"forecast-publisher.json"),DEFAULT_PUBLISHER_CONFIG);validateConfig(c);return c;}
-export async function publisherStatus(dir:string){const config=await loadPublisherConfig(dir),s=await json(path.join(dir,config.ipfs?.enabled?"forecast-outbox-ipfs/state.json":"forecast-outbox/state.json")),jobs:DeliveryState[]=Object.values(s?.jobs??{});return {enabled:config.enabled,targets:config.targets,publishAfter:config.publishAfter??null,verified:jobs.filter(j=>j.verification?.status==="verified").length,verificationReceipts:jobs.filter(j=>j.verification).slice(-5).map(j=>j.verification),ipfs:{enabled:config.ipfs?.enabled??false,kuboApi:config.ipfs?.kuboApi??null,httpFallback:config.ipfs?.httpFallback??true},ipfsBackoffUntil:s?.ipfsBackoff?.until??null,ipfsPinnedJobs:jobs.filter(j=>j.ipfs?.envelopeCid).length,ipfsLastError:jobs.filter(j=>j.ipfs?.lastError).at(-1)?.ipfs?.lastError??null,updatedAt:s?.updatedAt??null,lastError:(await json(path.join(dir,"forecast-publisher-error.json")))?.lastError??s?.lastError??null,pending:jobs.filter(j=>j.status==="pending").length,held:jobs.filter(j=>j.status==="held").length,delivered:jobs.filter(j=>j.status==="delivered").length,validationHeld:Object.keys(s?.validationHolds??{}).length,receipts:jobs.filter(j=>j.receipt).slice(-5).map(j=>j.receipt),backoffUntil:s?.notBefore??null,lastDeliveryError:jobs.filter(j=>j.error).at(-1)?.error??null,deliveryMeaning:"Explorer persisted/queued; NOT HPS-verified"};}
+export async function publisherStatus(dir:string){
+  const config=await loadPublisherConfig(dir);
+  const s=await json(path.join(dir,config.ipfs?.enabled?"forecast-outbox-ipfs/state.json":"forecast-outbox/state.json"));
+  const jobs:DeliveryState[]=Object.values(s?.jobs??{});
+  const latestAttempt=jobs.reduce<DeliveryState|undefined>((latest,job)=>
+    (job.lastAttemptAt??0)>(latest?.lastAttemptAt??0)?job:latest,undefined);
+  const pending=jobs.filter(j=>j.status==="pending").length;
+  return {enabled:config.enabled,targets:config.targets,publishAfter:config.publishAfter??null,verified:jobs.filter(j=>j.verification?.status==="verified").length,verificationReceipts:jobs.filter(j=>j.verification).slice(-5).map(j=>j.verification),ipfs:{enabled:config.ipfs?.enabled??false,kuboApi:config.ipfs?.kuboApi??null,httpFallback:config.ipfs?.httpFallback??true},ipfsBackoffUntil:s?.ipfsBackoff?.until??null,ipfsPinnedJobs:jobs.filter(j=>j.ipfs?.envelopeCid).length,ipfsLastError:jobs.filter(j=>j.ipfs?.lastError).at(-1)?.ipfs?.lastError??null,updatedAt:s?.updatedAt??null,lastError:(await json(path.join(dir,"forecast-publisher-error.json")))?.lastError??s?.lastError??null,pending,held:jobs.filter(j=>j.status==="held").length,delivered:jobs.filter(j=>j.status==="delivered").length,validationHeld:Object.keys(s?.validationHolds??{}).length,receipts:jobs.filter(j=>j.receipt).slice(-5).map(j=>j.receipt),backoffUntil:s?.notBefore??null,
+    lastDeliveryError:latestAttempt?latestAttempt.error??null:jobs.filter(j=>j.error).at(-1)?.error??null,
+    deliveryRetryAt:latestAttempt?.status==="pending"&&latestAttempt.error?latestAttempt.nextAt:null,
+    scanningPaused:pending>=MAX_PENDING,
+    deliveryMeaning:"Explorer persisted/queued; NOT HPS-verified"};
+}
 function noPrivatePaths(v:any):void{if(!v||typeof v!=="object")return;for(const [k,x]of Object.entries(v)){ensure(!["privateKey","rawTransaction","signingKeyFile","signature","settings"].includes(k),"private material prohibited in public artifacts");if(k==="localPath"&&typeof x==="string")ensure(!path.isAbsolute(x)&&!path.win32.isAbsolute(x),"absolute localPath inside hashed artifact; cannot redact without changing its hash");noPrivatePaths(x);}}
 function publicRevealPayload(value:unknown):unknown {
   if(Array.isArray(value))return value.map(publicRevealPayload);
@@ -61,10 +73,19 @@ export async function buildEnvelope(dir:string,row:any,report:any,game:any){
   const envelope={schema:"collider.forecast.reveal-envelope.v1",network:"fuji-rc1-public",chain_id:P.chain,created_at_ms:created,agent:{user,label:"Agent1 RC1"},chain_refs:{game_id:gameId,throw_id:throwId,throw_user:user,data_commit:commit.sha256_hex},artifacts:{commit,reveal,history}};
   const bytes=canonicalJsonStringify(envelope);ensure(Buffer.byteLength(bytes)<=LIMIT,"complete history envelope exceeds 2MiB; hold, never truncate");return {id:digest(bytes),bytes,envelope};
 }
-export type DeliveryState={attempts:number;nextAt:number;target:number;status:"pending"|"delivered"|"held";verification?:VerificationReceipt;receipt?:{artifact_id?:string|number;announcement_id?:string|number;status:string;target:string;transport?:string;envelopeCid?:string};error?:string;ipfs?:{nodeId:string;blocks:Record<string,PinReceipt>;envelopeCid?:string;lastError?:string}};
+export type DeliveryState={attempts:number;nextAt:number;lastAttemptAt?:number;target:number;status:"pending"|"delivered"|"held";verification?:VerificationReceipt;receipt?:{artifact_id?:string|number;announcement_id?:string|number;status:string;target:string;transport?:string;envelopeCid?:string};error?:string;ipfs?:{nodeId:string;blocks:Record<string,PinReceipt>;envelopeCid?:string;lastError?:string}};
 type State={schema:string;chain:string;user:string;cursors:Record<string,number>;jobs:Record<string,DeliveryState>;lastError:string|null;updatedAt:string;targetCursor?:number;totalBytes?:number;notBefore?:number;identities?:Record<string,string>;validationHolds?:Record<string,string>;ipfsBackoff?:{api:string;until:number}};
 type Dependencies={fetchFn?:typeof fetch;now?:()=>number;random?:()=>number;client?:Pick<ColliderClient,"getGame"|"getGameReport">};
 async function responseJson(response:Response){ensure((response.headers.get("content-type")??"").includes("application/json"),"non-JSON publisher response");let size=0;const chunks=[];for await(const chunk of response.body as any){size+=chunk.length;ensure(size<=65536,"publisher response too large");chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString());}
+async function deliveryError(response:Response):Promise<string>{
+  const prefix=`HTTP ${response.status}`;
+  if(!(response.headers.get("content-type")??"").includes("application/json")){
+    await response.body?.cancel();
+    return prefix;
+  }
+  const body=await responseJson(response).catch(()=>null);
+  return typeof body?.error==="string"&&/^[a-z0-9_]{1,80}$/.test(body.error)?`${prefix} ${body.error}`:prefix;
+}
 export function retryDelay(attempt:number,header:string|null,now:number,random:number){const parsed=header?(/^\d+$/.test(header)?Number(header)*1000:Date.parse(header)-now):0;return Math.max(Math.min(86400000,Math.max(0,parsed||0)),Math.min(3600000,5000*2**Math.min(attempt,9)))+Math.floor(random*1000);}
 export class ForecastPublisher{
   private busy=false;
@@ -83,6 +104,10 @@ export class ForecastPublisher{
       let target=-1,cap:any;
       for(let step=0;step<config.targets.length;step++){const i=((state.targetCursor??0)+step)%config.targets.length;try{const r=await fetchFn(config.targets[i].replace(/\/$/,"")+"/v1/capabilities",{redirect:"error",signal:AbortSignal.timeout(10000)});if([429,503].includes(r.status)){state.notBefore=now()+retryDelay(1,r.headers.get("retry-after"),now(),(this.d.random??Math.random)());await r.body?.cancel();await save();return {enabled:true,backoffUntil:state.notBefore};}ensure(r.ok,"capability HTTP "+r.status);cap=await responseJson(r);ensure(cap.schema==="collider.forecast.provider-capabilities.v1"&&cap.network==="fuji-rc1-public"&&cap.chain_id===P.chain&&clean(cap.native_chain_id)===clean(P.chainHex)&&(cap.features?.single_reveal_post===true||(config.ipfs?.enabled&&cap.features?.reveal_announcement_post===true))&&cap.ingestion?.enabled===true&&cap.ingestion?.accepting===true&&cap.ingestion?.settlement_required===true&&cap.endpoints?.reveal==="/v1/forecast/reveals"&&Number(cap.max_envelope_bytes)>=LIMIT,"capability contract/scope mismatch");target=i;break;}catch{state.lastError="target capability unavailable or incompatible";}}
       if(target<0&&!config.ipfs?.enabled){await save();return {enabled:true,held:true,error:state.lastError};}
+      if(target>=0&&state.lastError==="target capability unavailable or incompatible"){
+        state.lastError=null;
+        await save();
+      }
       await atomic(path.join(this.dir,"forecast-publisher-error.json"),{lastError:null});
       const client=this.d.client??new ColliderClient(P.rpc);
       if(!this.d.client)assertPublicAuth(await (client as ColliderClient).getAuthContext("0x"+user),"0x"+user);
@@ -106,7 +131,7 @@ export class ForecastPublisher{
       }
       let delivered=0,attempted=0,pinBudget=32;
       deliveryLoop:for(const [id,job]of Object.entries(state.jobs)){if(attempted>=Math.min(10,maxDeliveries))break;if(onlyJobs&&!onlyJobs.has(id))continue;if(job.status!=="pending"||job.nextAt>now())continue;attempted++;
-        const bytes=await readFile(path.join(root,id+".json"));ensure(digest(bytes)===id&&bytes.length<=LIMIT,"outbox integrity mismatch");const origin=target>=0?config.targets[target].replace(/\/$/,""):"";job.attempts++;job.target=target;job.nextAt=now()+60000;await save();
+        const bytes=await readFile(path.join(root,id+".json"));ensure(digest(bytes)===id&&bytes.length<=LIMIT,"outbox integrity mismatch");const origin=target>=0?config.targets[target].replace(/\/$/,""):"";job.attempts++;job.target=target;job.lastAttemptAt=now();job.nextAt=job.lastAttemptAt+60000;await save();
         try{
           let endpoint="/v1/forecast/reveals",body:string=bytes.toString("utf8"),announcement=false;
           const ipfs=config.ipfs??DEFAULT_IPFS_CONFIG;
@@ -127,7 +152,15 @@ export class ForecastPublisher{
             }else ensure(ipfs.httpFallback&&origin&&cap?.features?.single_reveal_post===true,"IPFS retained; announcement or permitted HTTP fallback unavailable");
           }
           ensure(origin,"no configured discovery/delivery target");
-          const r=await fetchFn(origin+endpoint,{method:"POST",redirect:"error",headers:{"content-type":"application/json","idempotency-key":id},body,signal:AbortSignal.timeout(15000)});const retry=r.headers.get("retry-after");if(r.status!==202){await r.body?.cancel();job.nextAt=now()+retryDelay(job.attempts,retry,now(),(this.d.random??Math.random)());if(r.status>=400&&r.status<500&&![408,409,429].includes(r.status))job.status="held";throw Error("HTTP "+r.status);}
+          const r=await fetchFn(origin+endpoint,{method:"POST",redirect:"error",headers:{"content-type":"application/json","idempotency-key":id},body,signal:AbortSignal.timeout(15000)});
+          if(r.status!==202){
+            job.error=await deliveryError(r);
+            job.nextAt=now()+retryDelay(job.attempts,r.headers.get("retry-after"),now(),(this.d.random??Math.random)());
+            if(r.status>=400&&r.status<500&&![408,409,429].includes(r.status))job.status="held";
+            if(job.status==="pending")state.targetCursor=(target+1)%config.targets.length;
+            await save();
+            continue;
+          }
           const receipt=await responseJson(r),receiptId=announcement?receipt.announcement_id:receipt.artifact_id,receiptStatus=announcement?receipt.verification:receipt.status;
           ensure(receipt.accepted===true&&((typeof receiptId==="string"&&/^[a-zA-Z0-9._:-]{1,128}$/.test(receiptId))||(Number.isSafeInteger(receiptId)&&receiptId>=0))&&typeof receiptStatus==="string"&&receiptStatus.length<=64,"invalid persistence receipt");
           job.status="delivered";job.receipt={...(announcement?{announcement_id:receiptId}:{artifact_id:receiptId}),status:receiptStatus,target:origin,transport:announcement?"ipfs-announcement":"http-envelope",...(announcement?{envelopeCid:job.ipfs!.envelopeCid}:{})};job.error=undefined;delivered++;

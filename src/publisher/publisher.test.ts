@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildContentAddressRefFromJson,buildContentAddressRefFromBytes } from "../core/content-address.js";
 import { PUBLIC_RC1 as P } from "../public-rc1/contract.js";
-import { buildEnvelope,ForecastPublisher,validateConfig,atomic,retryDelay } from "./publisher.js";
+import { buildEnvelope,ForecastPublisher,validateConfig,atomic,retryDelay,publisherStatus,queueExistingReveals } from "./publisher.js";
 async function fixture(t:any){const dir=await mkdtemp(path.join(tmpdir(),"forecast-publisher-"));t.after(()=>rm(dir,{recursive:true,force:true}));
   const user="11".repeat(32),gameId="22".repeat(32),throwId="33".repeat(32);
   for(const sub of["prediction-commits","prediction-reveals","game-history/results"])await mkdir(path.join(dir,sub),{recursive:true});
@@ -34,6 +34,43 @@ test("persistent acknowledgement means delivery only; restart does not repost",a
 });
 test("lost delivery response retries identical bytes after restart, respecting Retry-After",async t=>{const f=await fixture(t);let now=100000,posts:string[]=[];const fetchFn=async(url:any,init?:RequestInit)=>{if(String(url).endsWith("capabilities"))return response(capability);posts.push(String(init?.body));return posts.length===1?response({},429,{"retry-after":"120"}):response({accepted:true,status:"queued",artifact_id:1},202);};const deps={client:f.client,fetchFn:fetchFn as any,now:()=>now,random:()=>0};
   await new ForecastPublisher(f.dir,deps).tick(1);now+=60000;await new ForecastPublisher(f.dir,deps).tick(1);assert.equal(posts.length,1);now+=61000;await new ForecastPublisher(f.dir,deps).tick(1);assert.equal(posts.length,2);assert.equal(posts[0],posts[1]);
+});
+test("existing reveals report receiver indexing lag and retry the same envelope after restart",async t=>{
+  const f=await fixture(t);
+  await writeFile(path.join(f.dir,"results.jsonl"),JSON.stringify(f.row)+"\n");
+  const {ids}=await queueExistingReveals(f.dir,1,{client:f.client});
+  const onlyJobs=new Set(ids);
+  let now=100000,capabilityReady=false;
+  const requests:{body:string;key:string|null}[]=[];
+  const fetchFn:typeof fetch=async(url,init)=>{
+    if(String(url).endsWith("capabilities"))return capabilityReady?response(capability):response({},502);
+    requests.push({body:String(init?.body),key:new Headers(init?.headers).get("idempotency-key")});
+    return requests.length===1
+      ?response({error:"awaiting_chain",accepted:false,status:"rejected"},409,{"retry-after":"30"})
+      :response({accepted:true,status:"queued",artifact_id:1},202);
+  };
+  const tick=()=>new ForecastPublisher(f.dir,{client:f.client,fetchFn,now:()=>now,random:()=>0}).tick(1,onlyJobs);
+  await tick();
+  assert.match((await publisherStatus(f.dir)).lastError,/capability/);
+  capabilityReady=true;
+  await tick();
+  const queued=await publisherStatus(f.dir);
+  assert.equal(queued.lastError,null);
+  assert.equal(queued.lastDeliveryError,"HTTP 409 awaiting_chain");
+  assert.equal(queued.deliveryRetryAt,now+30000);
+  assert.equal(queued.pending,1);
+  assert.equal(queued.delivered,0);
+  now+=29000;
+  await tick();
+  assert.equal(requests.length,1);
+  now+=1000;
+  await tick();
+  assert.deepEqual(requests[1],requests[0]);
+  assert.equal(requests[1].key,ids[0]);
+  const sent=await publisherStatus(f.dir);
+  assert.equal(sent.lastDeliveryError,null);
+  assert.equal(sent.delivered,1);
+  assert.equal(sent.verified,0);
 });
 test("missing capabilities, paused settlement and disabled config send no artifacts",async t=>{const f=await fixture(t);let posts=0;const fetchFn=async(_u:any,init?:RequestInit)=>{if(init?.method==="POST")posts++;return response({})};await new ForecastPublisher(f.dir,{client:f.client,fetchFn:fetchFn as any}).tick();assert.equal(posts,0);
   await atomic(path.join(f.dir,"forecast-publisher.json"),{enabled:false,targets:[],allowLoopbackHttp:false});await new ForecastPublisher(f.dir,{fetchFn:fetchFn as any}).tick();assert.equal(posts,0);
