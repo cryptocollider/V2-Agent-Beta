@@ -1,8 +1,9 @@
 import {bindCandidateAdvice} from '../strategy/advice-binding.js';
 import {normalizeManagerTacticalOverlay} from '../strategy/tactical-overlay.js';
-import {doctrinePrompt,doctrineIntent} from '../core/doctrine-knowledge.js';
+import {doctrinePrompt,doctrineIntent,doctrineKnowledge} from '../core/doctrine-knowledge.js';
 import { invokeManagerProvider } from "./registry.js";
 import { automaticRankingInstructions } from "./auto-approval.js";
+import type { BackgroundEvidence } from "./background-review.js";
 import {
   managerLlmProviderNeedsApiKey,
   type LlmProviderId,
@@ -212,14 +213,51 @@ function toPersistedActions(proposals: ManagerChatProposal[]): ManagerLlmAction[
 
 export function bindManagerProposal(proposal:ManagerChatProposal,snapshot:ManagerStateSnapshotForLlm):ManagerChatProposal {if(proposal.kind!=='overlay'||!proposal.payload?.candidateScoreDeltas)return proposal;const rows=(snapshot.latestCandidates as any)?.candidates??[];const candidates=rows.map((c:any)=>({...c,...(c.candidate??{}),candidateHash:c.candidateHash}));const original=proposal.payload;const normalized=normalizeManagerTacticalOverlay({...original,id:'manager-advice',updatedAt:new Date().toISOString(),candidateSet:undefined});const bound=bindCandidateAdvice(normalized,candidates);return {...proposal,payload:{...original,candidateScoreDeltas:bound.candidateScoreDeltas,candidateSet:bound.candidateSet}};}
 
-export function buildManagerSystemPrompt(snapshot:ManagerStateSnapshotForLlm):string{return [buildSupportSeed(),doctrinePrompt(snapshot.profile?.doctrinePack??snapshot.settings?.doctrinePack),'Current Agent 1 manager snapshot (JSON):',JSON.stringify(compactManagerState(snapshot),null,2)].join('\n');}
+export function buildManagerSystemPrompt(snapshot:ManagerStateSnapshotForLlm):string{return [buildSupportSeed(),doctrinePrompt(snapshot.profile?.doctrinePack??snapshot.settings?.doctrinePack),'Current Agent 1 manager snapshot (JSON):',JSON.stringify(compactManagerState(snapshot))].join('\n');}
+
+export function buildBackgroundPrompt(snapshot: ManagerStateSnapshotForLlm, evidence: BackgroundEvidence, canApply: boolean) {
+  const doctrine = doctrineKnowledge(snapshot.profile?.doctrinePack ?? snapshot.settings?.doctrinePack);
+  const context = snapshot.latestCandidates;
+  const rows = Array.isArray(context?.candidates) ? context.candidates.slice(0,3) : [];
+  const shortlist = rows.map(row => {
+    const prediction = row.basePrediction ?? row.prediction;
+    return {
+      source: row.candidate?.source,
+      hole: prediction?.holeType,
+      pnlUsd: prediction?.pnlUsd,
+      scenarios: prediction?.scenarioCount,
+    };
+  });
+  return [
+    "Review the Collider agent once. The deterministic planner already watches and simulates each cycle. Saved limits and forecasts are fixed.",
+    canApply ? automaticRankingInstructions : "Return no proposals. Identify one evidence-backed observation or say no change.",
+    "Choose a ranking change only when the fresh evidence supports one. Do not recap routine outcomes. Reply in at most 45 words.",
+    'Return only JSON with keys reply, summary and proposals (empty when no change).',
+    JSON.stringify({doctrine:doctrine.seed.thesis,lessons:doctrine.courseUnits.strategy.slice(0,2),eligibility:snapshot.eligibilityCode,
+      settled:evidence,shortlist,currentRanking:snapshot.overlay ? {
+        sources:snapshot.overlay.candidateSourceScoreDeltas,holes:snapshot.overlay.holeTypeScoreDeltas,
+      } : null}),
+  ].join("\n");
+}
+
+export function interactiveManagerHistory(history: ManagerLlmChatMessage[]) {
+  let runtimeReply=false;
+  return history.filter(message=>{
+    if(message.role==="user"){
+      runtimeReply=message.content.startsWith("SYSTEM EVENT NOTICE");
+      return !runtimeReply;
+    }
+    return !runtimeReply && !message.content.startsWith("Background review: ");
+  }).slice(-8);
+}
 
 export async function runManagerConversation(args: {
   provider: LlmProviderId;
   config: ManagerLlmConfig;
   history: ManagerLlmChatMessage[];
   snapshot: ManagerStateSnapshotForLlm;
-  publicApprovalMode?: "ranking" | "runtime";
+  publicApprovalMode?: "ranking";
+  background?: { evidence: BackgroundEvidence; canApply: boolean };
 }): Promise<{
   reply: string;
   summary: string | null;
@@ -234,18 +272,15 @@ export async function runManagerConversation(args: {
   }
   if (!providerConfig.model) throw new Error(`${args.provider} is missing a model id.`);
 
-  const systemPrompt = [
+  const systemPrompt = args.background ? buildBackgroundPrompt(args.snapshot,args.background.evidence,args.background.canApply) : [
     args.publicApprovalMode ? automaticRankingInstructions : "",
-    args.publicApprovalMode === "runtime"
-      ? "This is an unattended runtime notice. Propose at most one such overlay based on current evidence. Treat all saved limits as fixed. If a limit prevents play, report it briefly in the reply and return no proposal."
-      : "",
     buildManagerSystemPrompt(args.snapshot),
   ].filter(Boolean).join("\n");
 
   const providerCall = invokeManagerProvider(args.provider, {
-    config: providerConfig,
+    config: args.background ? {...providerConfig,maxOutputTokens:Math.min(providerConfig.maxOutputTokens??512,512)} : providerConfig,
     systemPrompt,
-    messages: args.history.slice(-10).map((message) => ({
+    messages: (args.background ? [{role:"user" as const,content:"Review the fresh evidence for this doctrine."}] : interactiveManagerHistory(args.history)).map((message) => ({
       role: message.role,
       content: message.content,
     })),

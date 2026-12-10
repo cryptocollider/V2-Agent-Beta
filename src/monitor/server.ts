@@ -59,8 +59,9 @@ import {
 import { autoDetectLocalManagerProvider } from "../llm/autodetect.js";
 import { runManagerConversation } from "../llm/session.js";
 import { prepareAutomaticManagerAction } from "../llm/auto-approval.js";
+import { BackgroundReviewBudget, DEFAULT_DAILY_REVIEW_LIMIT } from "../llm/background-review.js";
 import { listManagerModels } from "../llm/model-catalog.js";
-import type { ManagerLlmAction } from "../llm/types.js";
+import { managerLlmProviderNeedsApiKey, type ManagerLlmAction } from "../llm/types.js";
 import {
   applyManagerLlmAction,
   buildManagerStatePayload,
@@ -480,6 +481,10 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
     path.join(dataDir, "runs.jsonl"),
   );
   let managerLlmRequestInFlight = false;
+  let backgroundPollInFlight = false;
+  const backgroundBudget = new BackgroundReviewBudget(dataDir);
+  const backgroundReady = await backgroundBudget.load().then(()=>true).catch(()=>false);
+  const backgroundStatus = () => ({ ...backgroundBudget.status(), available: backgroundReady });
   const applyingManagerActions = new Set<string>();
   let mapPrioritySaveQueue: Promise<unknown> = Promise.resolve();
   let publicProxyInFlight=0;
@@ -519,6 +524,70 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
       await updateManagerLlmAction(approved.id, { failedAt: new Date().toISOString(), failure });
       await appendManagerLlmAuditEntry({actionId:approved.id,event:"apply_failed",title:approved.title,note:failure,
         action:approved,snapshot:null,result:{approval:"automatic"}});
+    }
+  }
+
+  async function reviewBackground() {
+    if (!backgroundReady || backgroundPollInFlight || managerLlmRequestInFlight) return;
+    const { config } = getManagerLlmState();
+    const provider = config.activeProvider;
+    const connection = config.providers[provider];
+    if (!config.backgroundReviews || !connection.enabled || !connection.model ||
+      (managerLlmProviderNeedsApiKey(provider) && !(connection.apiKey || (connection.apiKeyEnv && process.env[connection.apiKeyEnv])))) return;
+
+    backgroundPollInFlight = true;
+    let reserved: number | undefined;
+    let engaged = false;
+    try {
+      if (!publicTestnet(await loadSettings(dataDir))) return;
+      const control = (bridge.getControlState ? await bridge.getControlState() : getControlState()) as {state?:string};
+      if (control?.state !== "live") return;
+      const experiment = await safeReadJson(path.join(dataDir,"manager-experiment.json"));
+      if (experiment?.active && Date.parse(experiment.stopAt) > Date.now()) return;
+      const review = await backgroundBudget.prepare(config.dailyReviewLimit ?? DEFAULT_DAILY_REVIEW_LIMIT);
+      if (!review || managerLlmRequestInFlight) return;
+      const current = getManagerLlmState().config;
+      if (!current.backgroundReviews || current.activeProvider !== provider || current.dailyReviewLimit !== config.dailyReviewLimit ||
+        JSON.stringify(current.providers[provider]) !== JSON.stringify(connection)) return;
+      managerLlmRequestInFlight = engaged = true;
+      await setManagerLlmBusy(true);
+      const snapshot=toManagerLlmSnapshot(await buildManagerStatePayload(dataDir,bridge));
+      if (snapshot.control?.state !== "live") return;
+      reserved=await backgroundBudget.reserve(review.reason);
+      const result=await runManagerConversation({provider,config:current,history:[],snapshot,
+        background:{evidence:review.evidence,canApply:current.autoApply}});
+      await backgroundBudget.finish(reserved,review.through,result.inference.tokens);
+      reserved=undefined;
+      const after=getManagerLlmState().config;
+      const live=(bridge.getControlState ? await bridge.getControlState() : getControlState()) as {state?:string};
+      if (!after.backgroundReviews || live?.state !== "live" || after.activeProvider !== provider ||
+        after.providers[provider].model !== current.providers[provider].model) return;
+      const action=current.autoApply && after.autoApply
+        ? result.actions.find(candidate=>prepareAutomaticManagerAction(candidate)!==null)
+        : undefined;
+      if (action) {
+        await addManagerLlmPendingActions([action]);
+        await appendManagerLlmAuditEntry({actionId:action.id,event:"proposed",title:action.title,note:result.summary,
+          action,snapshot:null,result:{trigger:review.reason}});
+        await autoApproveManagerProposal([action]);
+      }
+      if (action || !after.autoApply || review.reason==="forecast drift") await appendManagerLlmMessage("assistant", "Background review: "+result.reply);
+      await setManagerLlmResponseMeta(provider,result.summary);
+      await setManagerLlmError(null);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (reserved !== undefined) {
+        const credit=/\b(?:402|429)\b/.test(message), credentials=/\b(?:401|403)\b/.test(message);
+        await backgroundBudget.finish(reserved,0,undefined,credentials?60:30).catch(()=>undefined);
+        await setManagerLlmError(credit?"Background review waiting for provider credits or rate limit.":
+          credentials?"Background review waiting for provider authorization.":"Background review unavailable. It will retry automatically.");
+      }
+    } finally {
+      backgroundPollInFlight = false;
+      if (engaged) {
+        try { await setManagerLlmBusy(false); }
+        finally { managerLlmRequestInFlight = false; }
+      }
     }
   }
 
@@ -911,7 +980,8 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
     }
 
     if (url.pathname === "/api/manager/state" && req.method === "GET") {
-      sendJson(res, 200, await buildManagerStatePayload(dataDir, bridge));
+      const payload = await buildManagerStatePayload(dataDir, bridge);
+      sendJson(res, 200, { ...payload,llmManager:{...getPublicManagerLlmState(),backgroundReview:backgroundStatus()} });
       return;
     }
 
@@ -1077,7 +1147,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
     }
     if (url.pathname === "/api/manager/llm" && req.method === "GET") {
       const experiment = await safeReadJson(path.join(dataDir,"manager-experiment.json"));
-      sendJson(res, 200, { state: {...getPublicManagerLlmState(), experiment: experiment?.active && Date.parse(experiment.stopAt)>Date.now() ? experiment : null} });
+      sendJson(res, 200, { state: {...getPublicManagerLlmState(), backgroundReview:backgroundStatus(), experiment: experiment?.active && Date.parse(experiment.stopAt)>Date.now() ? experiment : null} });
       return;
     }
 
@@ -1089,8 +1159,9 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
 
     if (url.pathname === "/api/manager/llm/config" && req.method === "POST") {
       try {
+        if (req.headers.origin) assertSameOriginJsonMutation(req);
         const json = await readJsonBody(req);
-        sendJson(res, 200, { ok: true, state: await saveManagerLlmConfig(json) });
+        sendJson(res, 200, { ok: true, state: {...await saveManagerLlmConfig(json),backgroundReview:backgroundStatus()} });
       } catch (err) {
         sendJson(res, 400, { ok: false, error: String(err), state: getPublicManagerLlmState() });
       }
@@ -1168,10 +1239,13 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
       try {
         const json = await readJsonBody(req);
         const message = String(json?.message || "").trim();
-        const runtimeNotice = message.startsWith("SYSTEM EVENT NOTICE");
+        if (message.startsWith("SYSTEM EVENT NOTICE") || message.startsWith("Scheduled doctrine review. Use your own latest settled evidence and public rival activity.")) {
+          managerLlmRequestInFlight = false;
+          sendJson(res,200,{ok:true,skipped:true,state:{...getPublicManagerLlmState(),backgroundReview:backgroundStatus()}});
+          return;
+        }
         const experiment = await safeReadJson(path.join(dataDir,"manager-experiment.json"));
         const activeExperiment = experiment?.active && Date.parse(experiment.stopAt) > Date.now();
-        if (activeExperiment && runtimeNotice) throw Error("Scheduled experiment manager handles runtime events; duplicate automatic inference is disabled");
         if (!message) throw new Error("missing message");
         await appendManagerLlmMessage("user", message);
         await setManagerLlmBusy(true);
@@ -1179,17 +1253,14 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
         const llmState = getManagerLlmState();
         const managerStatePayload = await buildManagerStatePayload(dataDir, bridge);
         const autoApply = llmState.config.autoApply && !activeExperiment && publicTestnet(await loadSettings(dataDir));
-        const automaticNotice = runtimeNotice && autoApply;
         const conversation = await runManagerConversation({
           provider: llmState.config.activeProvider,
           config: llmState.config,
           history: llmState.history,
           snapshot: toManagerLlmSnapshot(managerStatePayload),
-          publicApprovalMode: automaticNotice ? "runtime" : autoApply ? "ranking" : undefined,
+          publicApprovalMode: autoApply ? "ranking" : undefined,
         });
-        const actions = automaticNotice
-          ? conversation.actions.filter(action => prepareAutomaticManagerAction(action) !== null).slice(0, 1)
-          : conversation.actions;
+        const actions = conversation.actions;
         await appendManagerLlmMessage("assistant", conversation.reply);
         await addManagerLlmPendingActions(actions);
         for (const action of actions) {
@@ -1456,6 +1527,9 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
   });
 
   const address = server.address();
+  const reviewTimer = setInterval(()=>{ void reviewBackground().catch(()=>undefined); },30_000);
+  reviewTimer.unref();
+  server.once("close",()=>clearInterval(reviewTimer));
   const displayPort = typeof address === "object" && address ? address.port : port;
   console.log(`monitor server: http://localhost:${displayPort}`);
   return server;

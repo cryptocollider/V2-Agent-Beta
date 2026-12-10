@@ -35,6 +35,8 @@ export type ManagerLlmProviderConfig = {
 export type ManagerLlmConfig = {
   activeProvider: LlmProviderId;
   autoApply: boolean;
+  backgroundReviews?: boolean;
+  dailyReviewLimit?: number;
   providers: Record<LlmProviderId, ManagerLlmProviderConfig>;
 };
 
@@ -91,6 +93,8 @@ export type PublicManagerLlmProviderConfig = Omit<ManagerLlmProviderConfig, "api
 export type PublicManagerLlmConfig = {
   activeProvider: LlmProviderId;
   autoApply: boolean;
+  backgroundReviews?: boolean;
+  dailyReviewLimit?: number;
   providers: Record<LlmProviderId, PublicManagerLlmProviderConfig>;
 };
 

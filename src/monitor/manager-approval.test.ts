@@ -13,14 +13,15 @@ test("public manager applies a bounded ranking and leaves risk settings for revi
   await saveSettings(buildPublicSettings({ ...DEFAULT_SETTINGS, minMillisBetweenLiveThrows:30000, expectedEvmAddress:wallet, signingKeyEnv:"TEST_KEY" },directory,wallet),directory);
   const endpoint = "http://127.0.0.1:39492/v1/chat/completions";
   const original = globalThis.fetch;
-  let includeOverlay = true;
   let prompt = "";
+  let requests = 0;
   globalThis.fetch = async (input,options) => {
     if (String(input) === endpoint) {
+      requests++;
       prompt = JSON.parse(String(options?.body)).messages.find((message: {role:string}) => message.role === "system").content;
       const proposals = [
         {kind:"settings_patch",title:"Change stake",payload:{maxSingleThrowUsd:8}},
-        ...(includeOverlay ? [{kind:"overlay",title:"Prefer public history",payload:{candidateSourceScoreDeltas:{history:4}}}] : []),
+        {kind:"overlay",title:"Prefer public history",payload:{candidateSourceScoreDeltas:{history:4}}},
       ];
       return Response.json({model:"fixture",choices:[{message:{content:JSON.stringify({reply:"Review complete",proposals})}}]});
     }
@@ -49,18 +50,12 @@ test("public manager applies a bounded ranking and leaves risk settings for revi
   const notice = {message:"SYSTEM EVENT NOTICE FOR AGENT 1\nA throw just settled."};
   const unattended = await post("/api/manager/llm/chat",notice);
   assert(unattended.ok);
-  assert.match(prompt,/Treat all saved limits as fixed/);
-  assert.deepEqual(unattended.actions.map((action:any)=>action.kind),["overlay"]);
+  assert.equal(unattended.skipped,true);
+  assert.equal(requests,1);
   assert.equal(unattended.state.pendingActions.filter((action:any)=>action.kind==="settings_patch").length,1);
-  assert.equal(applied.length,2);
-  includeOverlay = false;
-  const capOnly = await post("/api/manager/llm/chat",notice);
-  assert(capOnly.ok);
-  assert.deepEqual(capOnly.actions,[]);
-  assert.equal(applied.length,2);
-  includeOverlay = true;
+  assert.equal(applied.length,1);
   await post("/api/manager/llm/config",{autoApply:false});
   assert((await post("/api/manager/llm/chat",{message:"Review again."})).ok);
   assert.doesNotMatch(prompt,/Approve for me can apply/);
-  assert.equal(applied.length,2);
+  assert.equal(applied.length,1);
 });

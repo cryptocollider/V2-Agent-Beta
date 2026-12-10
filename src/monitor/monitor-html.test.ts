@@ -85,15 +85,15 @@ test("Bank uses same-origin wallet balances and durable wallet play flows", asyn
   assert.doesNotMatch(html, /rpcCall\(settings\.rpc, 'colliderV2\.getBalances'/);
 });
 
-test("browser-side artifact and disconnected-manager queues stay bounded", async () => {
+test("browser-side caches stay bounded and runtime events don't request inference", async () => {
   const html = await readFile(new URL("../../monitor21.html", import.meta.url), "utf8");
 
   assert.match(html, /MAX_PREDICTION_ARTIFACT_CACHE_ENTRIES = 160/);
   assert.match(html, /trimMapOldest\(predictionCommitArtifacts, MAX_PREDICTION_ARTIFACT_CACHE_ENTRIES\)/);
   assert.match(html, /trimMapOldest\(predictionRevealArtifacts, MAX_PREDICTION_ARTIFACT_CACHE_ENTRIES\)/);
   assert.match(html, /MAX_MANAGER_EVENT_SEEN_KEYS = 512/);
-  assert.match(html, /MAX_PENDING_MANAGER_EVENT_NOTICES = 128/);
-  assert.match(html, /pendingManagerEventNotices\.splice\(0, pendingManagerEventNotices\.length - MAX_PENDING_MANAGER_EVENT_NOTICES\)/);
+  assert.doesNotMatch(html, /flushPendingManagerEventNotices|pendingManagerEventNotices/);
+  assert.match(html, /data-manager-config-field="dailyReviewLimit"/);
 });
 
 test("recent log polling reuses unchanged responses through ETags", async () => {

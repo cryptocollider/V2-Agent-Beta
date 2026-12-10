@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { DEFAULT_DAILY_REVIEW_LIMIT } from "./background-review.js";
 import {
   DEFAULT_MANAGER_LLM_CONFIG,
   MANAGER_LLM_PROVIDER_IDS,
@@ -30,6 +31,8 @@ type ProviderConfigPatch = Partial<ManagerLlmProviderConfig> & {
 export type ManagerLlmConfigPatch = {
   activeProvider?: unknown;
   autoApply?: unknown;
+  backgroundReviews?: unknown;
+  dailyReviewLimit?: unknown;
   providers?: Partial<Record<LlmProviderId, ProviderConfigPatch>>;
 };
 
@@ -72,6 +75,7 @@ function normalizeProviderConfig(
 }
 
 function normalizeConfig(value: Partial<ManagerLlmConfig> | null | undefined): ManagerLlmConfig {
+  const limit = value?.dailyReviewLimit;
   const providers = Object.fromEntries(
     MANAGER_LLM_PROVIDER_IDS.map((providerId) => [
       providerId,
@@ -81,6 +85,9 @@ function normalizeConfig(value: Partial<ManagerLlmConfig> | null | undefined): M
   return {
     activeProvider: normalizeProviderId(value?.activeProvider),
     autoApply: value?.autoApply == null ? DEFAULT_MANAGER_LLM_CONFIG.autoApply : !!value.autoApply,
+    backgroundReviews: value?.backgroundReviews === true,
+    dailyReviewLimit: typeof limit === "number" && Number.isInteger(limit) && limit >= 1 && limit <= 48
+      ? limit : DEFAULT_DAILY_REVIEW_LIMIT,
     providers,
   };
 }
@@ -223,6 +230,8 @@ function toPublicConfig(config: ManagerLlmConfig): PublicManagerLlmConfig {
     MANAGER_LLM_PROVIDER_IDS.map((providerId) => [providerId, toPublicProviderConfig(config.providers[providerId])]),
   ) as Record<LlmProviderId, PublicManagerLlmProviderConfig>;
   return {
+    backgroundReviews: config.backgroundReviews,
+    dailyReviewLimit: config.dailyReviewLimit,
     activeProvider: config.activeProvider,
     autoApply: config.autoApply,
     providers,
@@ -236,8 +245,13 @@ export async function initManagerLlmState(nextDataDir = "./data", defaultAutoApp
   await mkdir(dataDir, { recursive: true });
   try {
     const raw = await readFile(llmFile(), "utf8");
-    managerLlmState = normalizeState(JSON.parse(raw) as Partial<ManagerLlmState>);
-    if (managerLlmState.busy) {
+    const saved = JSON.parse(raw) as Partial<ManagerLlmState>;
+    managerLlmState = normalizeState(saved);
+    const migrateReviews = defaultAutoApply && saved?.config?.backgroundReviews === undefined
+      && managerLlmState.config.autoApply
+      && managerLlmState.history.some(row => row.role === "user" && row.content.startsWith("SYSTEM EVENT NOTICE"));
+    if (migrateReviews) managerLlmState.config.backgroundReviews = true;
+    if (managerLlmState.busy || migrateReviews) {
       managerLlmState.busy = false;
       managerLlmState.lastUpdatedAt = new Date().toISOString();
       await persistState();
@@ -269,6 +283,15 @@ export async function saveManagerLlmConfig(patch: ManagerLlmConfigPatch): Promis
     if (patch.autoApply !== undefined) {
       if (typeof patch.autoApply !== "boolean") throw new Error("Approve for me requires a boolean setting.");
       next.config.autoApply = patch.autoApply;
+    }
+    if (patch.backgroundReviews !== undefined) {
+      if (typeof patch.backgroundReviews !== "boolean") throw new Error("Background reviews requires a boolean setting.");
+      next.config.backgroundReviews = patch.backgroundReviews;
+    }
+    if (patch.dailyReviewLimit !== undefined) {
+      const limit = patch.dailyReviewLimit;
+      if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 48) throw new Error("Set a limit of 1–48 background reviews per 24 hours.");
+      next.config.dailyReviewLimit = limit;
     }
     const providerPatches = patch.providers ?? {};
     MANAGER_LLM_PROVIDER_IDS.forEach((providerId) => {

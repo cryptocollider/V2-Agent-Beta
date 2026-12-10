@@ -1348,11 +1348,7 @@ let managerDockConnectionExpanded = null;
 let managerDockChatExpanded = null;
 let managerEventPrimed = false;
 let managerEventSeenKeys = new Set();
-let pendingManagerEventNotices = [];
 const MAX_MANAGER_EVENT_SEEN_KEYS = 512;
-const MAX_PENDING_MANAGER_EVENT_NOTICES = 128;
-let managerEventFlushInFlight = false;
-let surplusEventRetryAt = 0;
 let managerEventCallouts = [];
 let managerEventCalloutTimers = new Map();
 let managerProposalPendingById = {};
@@ -1689,6 +1685,8 @@ function buildManagerLlmDraftVersion(llmState){
   return JSON.stringify({
     activeProvider: config.activeProvider || '',
     autoApply: !!config.autoApply,
+    backgroundReviews: !!config.backgroundReviews,
+    dailyReviewLimit: config.dailyReviewLimit,
     providers: MANAGER_LLM_PROVIDER_IDS.map((providerId) => {
       const provider = config?.providers?.[providerId] || {};
       return {
@@ -1721,6 +1719,8 @@ function managerLlmPublicConfigToDraft(publicConfig){
   return {
     activeProvider,
     autoApply: !!publicConfig?.autoApply,
+    backgroundReviews: !!publicConfig?.backgroundReviews,
+    dailyReviewLimit: publicConfig?.dailyReviewLimit ?? 12,
     providers,
   };
 }
@@ -1989,6 +1989,7 @@ function renderManagerDock(){
   const chatExpanded = effectiveManagerChatExpanded(connectionReady);
   const view = managerDockView || (connectionExpanded ? 'settings' : 'chat');
   const automaticApproval = !!llmState.supportsAutomaticApproval;
+  const background = llmState.backgroundReview;
   const pendingCount = proposals.filter(action => !managerActionIsResolved(action)).length;
   const providerLabel = esc(MANAGER_LLM_PROVIDER_LABELS[savedActiveProvider] || savedActiveProvider || 'Provider');
   const headStatusLabel = llmState.busy ? 'Thinking...' : (connectionReady ? `Live Provider: ${providerLabel}` : 'Needs Setup');
@@ -2124,8 +2125,13 @@ function renderManagerDock(){
             <label class="manager-field full"><span>Chat endpoint URL</span><input type="text" value="${escAttr(draftProvider.endpointUrl || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="endpointUrl" placeholder="https://your-provider/v1/chat/completions" ${activeProvider === 'surplusai' ? 'readonly' : ''}></label>
             <label class="manager-field full"><span>API Key / Token</span><input type="password" value="${escAttr(draftProvider.apiKey || '')}" data-manager-provider-id="${escAttr(activeProvider)}" data-manager-provider-field="apiKey" placeholder="leave blank to keep saved key"></label>
           </div>
+          ${automaticApproval ? `<div class="manager-dock-grid">
+            <label class="manager-field"><span>Background reviews</span><select data-manager-config-field="backgroundReviews"><option value="true" ${draft.backgroundReviews ? 'selected' : ''}>On</option><option value="false" ${!draft.backgroundReviews ? 'selected' : ''}>Off</option></select></label>
+            <label class="manager-field"><span>Review limit per 24h</span><input data-manager-config-field="dailyReviewLimit" type="number" min="1" max="48" value="${escAttr(draft.dailyReviewLimit)}"></label>
+            <div class="manager-dock-note full">${background?.available === false ? 'Usage ledger unavailable. Background reviews are paused.' : `${background?.attempts ?? 0} attempts in the last 24h. Reported usage: ${(background?.inputTokens ?? 0).toLocaleString()} input and ${(background?.outputTokens ?? 0).toLocaleString()} output tokens across ${background?.reportedCalls ?? 0} calls.${background?.retryUntil ? ' Provider retry is scheduled.' : ''}`} The local planner keeps playing between reviews.</div>
+          </div>` : ''}
           <div class="manager-dock-actions">
-            <button type="button" data-manager-save-config>Save Connection</button>
+            <button type="button" data-manager-save-config>Save Manager Settings</button>
             ${activeProvider === 'ollama' ? `<button type="button" data-manager-auto-local ${managerLocalSetupState?.busy ? 'disabled' : ''}>Detect Ollama</button>` : ''}
             <button type="button" data-manager-reset-session>Reset Session</button>
             <button type="button" data-manager-clear-key="${escAttr(activeProvider)}">Clear Saved Key</button>
@@ -2210,6 +2216,7 @@ function renderManagerDock(){
     connectionExpanded,
     chatExpanded,
     view, automaticApproval, autoApply:llmState.config.autoApply, managerApprovalBusy, managerApprovalError, managerModelCatalog,
+    background: view === 'settings' ? background : null,
     localSetupMessage: managerLocalSetupState?.message || '',
   });
   if (managerDockFingerprint === fingerprint) return;
@@ -2298,6 +2305,8 @@ async function saveManagerLlmConfigFromDock(){
   const payload = await postJson('/api/manager/llm/config', {
     activeProvider: draft.activeProvider,
     autoApply: !!draft.autoApply,
+    backgroundReviews: !!draft.backgroundReviews,
+    dailyReviewLimit: Number(draft.dailyReviewLimit),
     providers,
   });
   if (payload?.state) setManagerLlmStateClient(payload.state, true);
@@ -2771,58 +2780,7 @@ function queueManagerEventNotice(event){
     if (oldestKey == null) break;
     managerEventSeenKeys.delete(oldestKey);
   }
-  pendingManagerEventNotices.push({
-    key: event.key,
-    message: String(event.managerMessage || '').trim(),
-    createdAt: event.createdAt || new Date().toISOString(),
-  });
-  if (pendingManagerEventNotices.length > MAX_PENDING_MANAGER_EVENT_NOTICES) {
-    pendingManagerEventNotices.splice(0, pendingManagerEventNotices.length - MAX_PENDING_MANAGER_EVENT_NOTICES);
-  }
   if (managerDockMode === 'hidden') pushManagerEventCallout(event);
-}
-
-function surplusEventRetryDelay(error){
-  const status = /\bSurplus Intelligence HTTP (\d{3})\b/.exec(String(error || ''))?.[1];
-  if (status === '402' || status === '429') return 30 * 60_000;
-  if (status === '401' || status === '403') return 60 * 60_000;
-  return 0;
-}
-
-async function flushPendingManagerEventNotices(){
-  if (getManagerLlmStateClient()?.experiment?.active) {pendingManagerEventNotices.length=0;return;}
-  if (managerEventFlushInFlight || !pendingManagerEventNotices.length) return;
-  const llmState = getManagerLlmStateClient();
-  if (!managerConnectionReadyFromState(llmState) || llmState?.busy || !managerHasAssistantReply(llmState)) return;
-  const surplus = llmState.config?.activeProvider === 'surplusai';
-  if (surplus) {
-    const delay = surplusEventRetryDelay(llmState.lastError);
-    const updatedAt = Date.parse(llmState.lastUpdatedAt);
-    const existingRetryAt = delay && Number.isFinite(updatedAt) ? updatedAt + delay : 0;
-    if (Date.now() < Math.max(surplusEventRetryAt, existingRetryAt)) return;
-  }
-  const batch = pendingManagerEventNotices.slice(0, 3);
-  const message = [
-    'SYSTEM EVENT NOTICE FOR AGENT 1',
-    'Use these live runtime events as bounded operational context only.',
-    ...batch.map((entry, index) => `${index + 1}. ${entry.message}`),
-    'Do not bypass the deterministic sim or execution path.',
-  ].join('\n');
-  managerEventFlushInFlight = true;
-  try {
-    const payload = await postJson('/api/manager/llm/chat', { message });
-    if (payload?.state) setManagerLlmStateClient(payload.state, false);
-    if (payload?.ok === false) throw new Error(String(payload?.error || 'Manager event notice failed'));
-    if (surplus) surplusEventRetryAt = 0;
-    pendingManagerEventNotices.splice(0, batch.length);
-    renderAll();
-  } catch (err) {
-    const delay = surplus ? surplusEventRetryDelay(err?.message) : 0;
-    if (delay) surplusEventRetryAt = Date.now() + delay;
-    console.warn('manager event notice failed', err);
-  } finally {
-    managerEventFlushInFlight = false;
-  }
 }
 
 function buildThrowSubmittedManagerEventLegacy(row, metaMap){
@@ -8172,7 +8130,6 @@ function renderAll(){
   if (mainView === 'resolved') {
     renderResolvedBottom(metaMap, games);
   }
-  void flushPendingManagerEventNotices();
 }
 function buildRefreshFingerprint(nextRuns, nextThrowsRows, nextResults, nextManagerState, nextHistorySummary = historySummary){
   const latestRun = nextRuns[nextRuns.length - 1] || null;
@@ -8690,12 +8647,12 @@ document.addEventListener('input', (e) => {
   const configField = e.target.closest('[data-manager-config-field]');
   if (configField) {
     const field = String(configField.getAttribute('data-manager-config-field') || '').trim();
-    if (field === 'activeProvider') {
+    if (['activeProvider', 'backgroundReviews', 'dailyReviewLimit'].includes(field)) {
       const draft = ensureManagerLlmDraft();
       if (draft) {
-        draft.activeProvider = String(configField.value || '').trim();
+        draft[field] = field === 'backgroundReviews' ? configField.value === 'true' : String(configField.value || '').trim();
         managerLlmConfigDraftDirty = true;
-        renderManagerDock();
+        if (field !== 'dailyReviewLimit') renderManagerDock();
       }
     }
   }

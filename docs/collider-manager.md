@@ -10,6 +10,12 @@ Choose Venice, OpenRouter, Surplus Intelligence, OpenAI-compatible, a running Ol
 
 **Approve for me** starts on for new public Fuji profiles and preserves existing choices. It can approve one small change to source or hole ranking per manager response. The ranking expires after 20 minutes and is marked **Auto-applied**, with an audit snapshot saved under **Activity**. With the toggle on, automatic runtime reviews suggest ranking changes within the saved limits. Settings changes, exact candidates and target-game changes suggested during chat require manual approval. Controlled experiments keep their own approval policy.
 
+### Background reviews and inference usage
+
+In the co-manager’s **Settings**, enable **Background reviews** to let the selected model review fresh settled evidence while Agent1 is playing, even when the monitor is closed. Agent1 checks for new results locally. It batches ordinary reviews and can review earlier after several low HPS outcomes. The deterministic planner continues choosing and simulating throws between reviews, including while a provider is out of credit.
+
+The default ceiling is 12 background attempts per profile in a rolling 24-hour window. Failed attempts count toward the ceiling. The monitor shows the input and output tokens reported by the provider. The ceiling controls background calls rather than dollar spend, and excludes interactive chat and controlled experiments. Use the provider’s credit controls for a currency limit. New profiles leave background reviews off until enabled.
+
 For Codex, sign in through ChatGPT and check `codex login status`. Select a model available to the account. Advisory calls default to low reasoning effort. Research runs can use low, medium or high effort. The adapter sends a bounded public snapshot, disables tools and validates the response schema. API-based providers use their own credentials and billing.
 
 ## Read first
