@@ -9,6 +9,7 @@ export type SettingsAuditKey = keyof Pick<
   | "maxCandidates"
   | "maxMs"
   | "pollMs"
+  | "eventsPushEnabled"
   | "maxThrowsPerGame"
   | "maxThrowsPerSession"
   | "minMillisBetweenLiveThrows"
@@ -85,6 +86,13 @@ const AUDIT_TEMPLATES: AuditTemplate[] = [
     state: "implemented",
     summary: "Session polling interval is read live from runtime settings.",
     evidence: ["session sleep loop", "monitor settings API"],
+    gaps: [],
+  },
+  {
+    key: "eventsPushEnabled",
+    state: "implemented",
+    summary: "Public Fuji RC1 sessions can wake idle planning on scoped WebSocket changes and continue polling if the stream is unavailable.",
+    evidence: ["monitor settings API", "session event wake", "public RC1 events stream"],
     gaps: [],
   },
   {

@@ -1167,6 +1167,7 @@
       <div class="field compact"><label>Max Candidates</label><input id="s_maxCandidates" /></div>
       <div class="field compact"><label>Max Search ms</label><input id="s_maxMs" /></div>
       <div class="field compact"><label>Poll Interval ms</label><input id="s_pollMs" /></div>
+      <div class="field compact"><label for="s_eventsPushEnabled">Live push updates (WSS)</label><select id="s_eventsPushEnabled"><option value="true">On</option><option value="false">Off · poll only</option></select></div>
       <div class="field compact"><label>Max Throws / Game (0 = unlimited)</label><input id="s_maxThrowsPerGame" type="number" min="0" step="1" /></div>
       <div class="field compact"><label>Max Throws / Session (0 = unlimited)</label><input id="s_maxThrowsPerSession" type="number" min="0" step="1" /></div>
       <div class="field compact"><label>Min ms Between Live Throws</label><input id="s_minMillisBetweenLiveThrows" /></div>
@@ -7997,6 +7998,7 @@ async function saveSettings(){
     maxCandidates: Number(document.getElementById("s_maxCandidates").value.trim() || "50"),
     maxMs: Number(document.getElementById("s_maxMs").value.trim() || "20000"),
     pollMs: Number(document.getElementById("s_pollMs").value.trim() || "15000"),
+    eventsPushEnabled: document.getElementById("s_eventsPushEnabled").value === "true",
     maxThrowsPerGame: document.getElementById("s_maxThrowsPerGame").value,
     maxThrowsPerSession: document.getElementById("s_maxThrowsPerSession").value,
     minMillisBetweenLiveThrows: Number(document.getElementById("s_minMillisBetweenLiveThrows").value.trim() || "20000"),
@@ -8066,6 +8068,7 @@ async function loadSettings(){
   set("s_maxCandidates", settings.maxCandidates ?? 50);
   set("s_maxMs", settings.maxMs ?? 20000);
   set("s_pollMs", settings.pollMs ?? 15000);
+  set("s_eventsPushEnabled", String(settings.eventsPushEnabled !== false));
   set("s_maxThrowsPerGame", settings.maxThrowsPerGame ?? 0);
   set("s_maxThrowsPerSession", settings.maxThrowsPerSession ?? 0);
   set("s_minMillisBetweenLiveThrows", settings.minMillisBetweenLiveThrows ?? 20000);
@@ -8535,7 +8538,7 @@ document.getElementById("ctlResetScores").addEventListener("click", () => { setS
 
 [
   "s_rpc","s_wasm","s_user","s_asset","s_amount",
-  "s_maxCandidates","s_maxMs","s_pollMs",
+  "s_maxCandidates","s_maxMs","s_pollMs","s_eventsPushEnabled",
   "s_maxThrowsPerGame","s_maxThrowsPerSession","s_minMillisBetweenLiveThrows","s_minGameStakeUsd","s_maxGameExposureUsd","s_minThrowUsd","s_maxThrowUsd","s_baselineResetThrows","s_riskMode","s_doctrinePack","s_goalProfitMaxing","s_goalLadderMaxing","s_goalSelfAwarenessMaxing","s_goalDiscoveryMapping","s_customStrategy","s_humanLearningEnabled","s_learnOwnManualThrows","s_humanLearningMaxSeeds","s_humanLearningAddresses","s_allowedAssets","s_blockedAssets","s_reserveBalanceBase","s_targetBalanceUsd","s_targetProfitUsd","s_keepAssets","s_disposeAssets"
 ].forEach(id => {
   const el = document.getElementById(id);

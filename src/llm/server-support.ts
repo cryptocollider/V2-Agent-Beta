@@ -281,6 +281,9 @@ function mergeSettingsPatch(
   current: Awaited<ReturnType<typeof loadSettings>>,
   patch: Record<string, unknown>,
 ): ReturnType<typeof normalizeSettings> {
+  if (Object.hasOwn(patch, "eventsPushEnabled") && typeof patch.eventsPushEnabled !== "boolean") {
+    throw new Error("eventsPushEnabled must be a boolean");
+  }
   const goalWeightsPatch = (patch?.goalWeights && typeof patch.goalWeights === "object")
     ? patch.goalWeights as Partial<typeof DEFAULT_GOAL_WEIGHTS>
     : null;

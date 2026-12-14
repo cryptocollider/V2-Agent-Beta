@@ -97,6 +97,7 @@ export type AgentSettings = {
   maxCandidates: number;
   maxMs: number;
   pollMs: number;
+  eventsPushEnabled: boolean;
   maxThrowsPerGame: number;
   maxThrowsPerSession: number;
   minMillisBetweenLiveThrows: number;
@@ -187,6 +188,7 @@ export const DEFAULT_SETTINGS: AgentSettings = {
   maxCandidates: 150,
   maxMs: 20000,
   pollMs: 15000,
+  eventsPushEnabled: true,
   maxThrowsPerGame: DEFAULT_POLICY.maxThrowsPerGame,
   maxThrowsPerSession: DEFAULT_POLICY.maxThrowsPerSession,
   minMillisBetweenLiveThrows: 20000,
@@ -343,6 +345,12 @@ function normalizeHumanLearningSettings(value: Partial<HumanLearningSettings> | 
   };
 }
 
+export function defaultCandidateCountForDoctrine(doctrine?: DoctrinePackId | null): number {
+  if (doctrine === "nutjob") return 240;
+  if (doctrine === "tough_nut") return 200;
+  return DEFAULT_SETTINGS.maxCandidates;
+}
+
 export function normalizeSettings(settings: Partial<AgentSettings> | null | undefined): AgentSettings {
   const allowedGameIds = normalizeStringArray(settings?.allowedGameIds);
   const allowedAssets = normalizeStringArray(settings?.allowedAssets);
@@ -374,6 +382,7 @@ export function normalizeSettings(settings: Partial<AgentSettings> | null | unde
     maxCandidates: Number(settings?.maxCandidates ?? DEFAULT_SETTINGS.maxCandidates) || DEFAULT_SETTINGS.maxCandidates,
     maxMs: Number(settings?.maxMs ?? DEFAULT_SETTINGS.maxMs) || DEFAULT_SETTINGS.maxMs,
     pollMs: Number(settings?.pollMs ?? DEFAULT_SETTINGS.pollMs) || DEFAULT_SETTINGS.pollMs,
+    eventsPushEnabled: settings?.eventsPushEnabled !== false,
     maxThrowsPerGame: parseThrowLimit(settings?.maxThrowsPerGame ?? DEFAULT_SETTINGS.maxThrowsPerGame,"maxThrowsPerGame"),
     maxThrowsPerSession: parseThrowLimit(settings?.maxThrowsPerSession ?? DEFAULT_SETTINGS.maxThrowsPerSession,"maxThrowsPerSession"),
     minMillisBetweenLiveThrows: Number(settings?.minMillisBetweenLiveThrows ?? DEFAULT_SETTINGS.minMillisBetweenLiveThrows) || DEFAULT_SETTINGS.minMillisBetweenLiveThrows,

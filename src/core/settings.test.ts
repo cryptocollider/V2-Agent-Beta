@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { normalizeSettings } from "./settings.js";
+import { defaultCandidateCountForDoctrine, normalizeSettings } from "./settings.js";
+
+test("fresh public doctrine budgets leave legacy and explicit settings intact", () => {
+  assert.equal(defaultCandidateCountForDoctrine("tough_nut"), 200);
+  assert.equal(defaultCandidateCountForDoctrine("nutjob"), 240);
+  assert.equal(defaultCandidateCountForDoctrine("peanut"), 150);
+  assert.equal(normalizeSettings({ doctrinePack: "tough_nut" }).maxCandidates, 150);
+  assert.equal(normalizeSettings({ doctrinePack: "tough_nut", maxCandidates: 60 }).maxCandidates, 60);
+  assert.equal(normalizeSettings({ doctrinePack: "nutjob", maxCandidates: 300 }).maxCandidates, 300);
+});
+
+test("public RC1 push defaults on and preserves the polling opt-out", () => {
+  assert.equal(normalizeSettings({}).eventsPushEnabled, true);
+  assert.equal(normalizeSettings({ eventsPushEnabled: false }).eventsPushEnabled, false);
+});
 
 test("throw caps default to unlimited and preserve existing finite limits", () => {
   const fresh=normalizeSettings({});

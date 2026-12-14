@@ -845,6 +845,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
     if (url.pathname === "/api/settings" && req.method === "POST") {
       try {
         const json = await readJsonBody(req);
+        if (Object.hasOwn(json, "eventsPushEnabled")) assertSameOriginJsonMutation(req);
         const saved = await saveSettingsAndRuntime(json, dataDir, bridge);
         sendJson(res, 200, {
           ok: true,

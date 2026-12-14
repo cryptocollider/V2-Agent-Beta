@@ -8,6 +8,14 @@ Options: `--data-dir data-rc1`; `--doctrine baseline|peanut|tough_nut|nutjob|pro
 
 Agent1 plays continuously by default. In Settings, `0` means unlimited for Max Throws / Game and Max Throws / Session. Enter a positive count to bound a trial. The planner can sit out a board, and the cadence, stake and reserve settings still apply. Existing profiles retain their saved caps until you change them.
 
+New ToughNut profiles consider up to 200 candidates per scan. NutJob considers up to 240 for wider exploration. The other starters default to 150. A saved candidate limit takes precedence. The planner still filters candidates and applies the time budget when ranking results.
+
+Public Fuji RC1 loops use the scoped `/rc1/events` WebSocket by default. Fresh game, oracle or wallet changes wake idle planning. Candidate and time budgets still apply. Paused sessions release the socket and keep polling for settlements. A stale or disconnected stream falls back to JSON-RPC, which also supplies the canonical state for every signing decision.
+
+Set **Settings → Live push updates (WSS)** to **Off · poll only**, or send `{"eventsPushEnabled":false}` to `POST /api/settings` with the monitor's same-origin `Origin` header. Set it back to `true` to resume push. The saved poll interval continues to govern polling-only mode. `--no-events-push` forces polling for the current process.
+
+Adapters can import `createPublicRc1EventWake` from the built SDK's `collider-agent-js/rc1-events` export. Use one helper per active scheduler. Call `beginCycle()` immediately before ordinary canonical reads, `wait(pollMs)` when idle, `suspend()` when paused or configured for polling, and `close()` on shutdown. A push is a wake signal. Concurrent clients can receive the same state at slightly different times and still compete through their existing search, decision and submission paths.
+
 ## Wallets and passwords
 
 Windows first start creates an independent encrypted wallet outside the repository under the current user's local application data, using Windows CurrentUser protection. Bank → Wallet security can re-encrypt it with a portable password. OS protection is tied to the Windows user/computer until that migration is completed.

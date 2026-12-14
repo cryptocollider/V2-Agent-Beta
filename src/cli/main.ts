@@ -4,6 +4,7 @@ import {setRpcObserver} from "../core/rpc.js";
 import {appendFile} from "node:fs/promises";
 import { writeFile } from 'node:fs/promises';
 import { initializeNewPublicWallet } from '../bank/first-start.js';
+import { createPublicRc1EventWake } from '../public-rc1/event-wake.js';
 import { createInstanceWallet, vaultFile } from '../bank/vault.js';
 import { publicPlanningSettings, keylessPreviewEnvironment } from '../agent/preview-settings.js';
 import {DisplayNameService} from "../public-rc1/display-name-service.js";
@@ -616,6 +617,11 @@ async function main(): Promise<void> {
   const accelerated=acceleratedOverride(effectiveSettings,stopAtMs,hasFlag("--accelerated-test"),Date.now(),hasFlag("--accelerated-four-hour"),hasFlag("--research-two-hour"),Number(arg("--research-used-throws","0")));
   if(accelerated){acceleratedRuntimeInfo=accelerated;console.log(`[accelerated-test] ${accelerated.maxThrows} new throws maximum, 15s start-to-start target, independent deadline; normal saved cadence unchanged`);let metricsBuffer="",flushing=false;const metricsFile=path.join(dataDir,"rpc-performance-"+process.pid+".jsonl");setRpcObserver(sample=>{if(metricsBuffer.length<1024*1024)metricsBuffer+=JSON.stringify({...sample,ts:Date.now()})+"\n";});const timer=setInterval(()=>{if(flushing||!metricsBuffer)return;flushing=true;const text=metricsBuffer;metricsBuffer="";void appendFile(metricsFile,text).catch(()=>{}).finally(()=>{flushing=false;});},1000);timer.unref();}
   if (loop) {
+    const eventUser = `0x${effectiveSettings.user.replace(/^0x/i, "").toLowerCase().padStart(64, "0")}`;
+    const eventsWake = publicFujiRequested && !hasFlag("--no-events-push")
+      ? createPublicRc1EventWake(eventUser, sample => {
+        if (hasFlag("--events-timing")) console.log("[rc1-events]", JSON.stringify(sample));
+      }) : undefined;
     // Short canonical commitment windows need a wakeup independent of the 30-second throw cadence.
     // This is the SAME service/client/wallet, not another signer or process.
     let confirmationWork: Promise<unknown> | null = null;
@@ -643,10 +649,12 @@ async function main(): Promise<void> {
         accelerated,
         stopWhenSessionCapReached,
         stopAtMs,
+        eventsWake,
         maybeAutoConvert: pointsService ? () => pointsService.maybeAutoConvert() : undefined,
         serviceBondedConfirmations: confirmations ? () => confirmations.tick(getControlState().state === "live") : undefined,
       },
     ); } finally {
+      eventsWake?.close();
       if (confirmationTimer) clearInterval(confirmationTimer);
       if (confirmationWork) await confirmationWork;
       await confirmations?.close();

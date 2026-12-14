@@ -19,6 +19,7 @@ import { buildPredictionRevealBundle, type PredictionHistoryEntry } from "./hone
 import type { PredictionCommitPayload } from "./prediction-artifact.js";
 import { filterGamesByAllowlist, runAgentOnce, type ColliderClientLike, type LoopConfig } from "./loop.js";
 import { recordReconciledAcceptedThrow } from "./signed-intent-recovery.js";
+import type { Rc1EventWake } from "../public-rc1/event-wake.js";
 
 export type ColliderClientSessionLike = ColliderClientLike & {
   getGameReport(gameId: Hex32): Promise<unknown>;
@@ -37,6 +38,7 @@ export type SessionConfig = {
   canReconcile?: () => Promise<boolean>;
   signal?: AbortSignal;
   stopAtMs?: number;
+  eventsWake?: Rc1EventWake;
 };
 
 export function sessionCapExitAction(
@@ -438,6 +440,7 @@ export async function runAgentSession(
 
   for (let cycle = 0; cycle < maxCycles; cycle++) {
     const now = Date.now();
+    let idleResult = false;
 
     try {
       if (sessionCfg.reconciliationOnly && sessionCfg.signal?.aborted) return;
@@ -448,10 +451,13 @@ export async function runAgentSession(
       const rt = getRuntimeSettings();
       const deadlineReached = sessionCfg.stopAtMs !== undefined && Date.now() >= sessionCfg.stopAtMs;
       if (deadlineReached) {
+        sessionCfg.eventsWake?.suspend();
         updateControlState({state:"paused",lastMessage:"Timed play window complete; settled-result publication remains enabled.",lastAction:{action:"auto_pause_time_limit",ts:new Date().toISOString()}});
         if (!pendingSubmitted.length) { await sleep(sessionCfg.pollMs); continue; }
       }
       const ctl = getControlState();
+      if (ctl.state === "live" && !deadlineReached && !sessionCfg.reconciliationOnly && rt.eventsPushEnabled !== false) sessionCfg.eventsWake?.beginCycle();
+      else sessionCfg.eventsWake?.suspend();
 
       if (!deadlineReached && !sessionCfg.reconciliationOnly && !baseLoopCfg.dryRun && client.reconcilePendingSignedIntent) {
         const recovered = await client.reconcilePendingSignedIntent(0);
@@ -812,7 +818,7 @@ export async function runAgentSession(
             sessionEligibility,
             notes: [`remainingCooldownMs=${Math.max(0, remainingMs)}`],
           });
-          await sleep(Number(rt.pollMs ?? sessionCfg.pollMs));
+          await sleep(Math.min(remainingMs, Number(rt.pollMs ?? sessionCfg.pollMs)));
           continue;
         }
       }
@@ -889,6 +895,7 @@ export async function runAgentSession(
           });
         }
       } else {
+        idleResult = true;
         updateControlState({
           lastMessage: ctl.targetGameId
             ? `No throw placed: ${result.eligibilityCode ?? result.stoppedBy ?? "unknown"} (priority ${ctl.targetGameId.slice(0, 10)}...)`
@@ -906,7 +913,11 @@ export async function runAgentSession(
 
     try {
       const rt = getRuntimeSettings();
-      await sleep(Number(rt.pollMs ?? sessionCfg.pollMs));
+      const pollMs = Number(rt.pollMs ?? sessionCfg.pollMs);
+      if (idleResult && rt.eventsPushEnabled !== false && sessionCfg.eventsWake && getControlState().state === "live") {
+        await sessionCfg.eventsWake.wait(pollMs);
+      }
+      else await sleep(pollMs);
     } catch {
       await sleep(sessionCfg.pollMs);
     }
