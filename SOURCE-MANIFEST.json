@@ -1,8 +1,8 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
   "version": "0.2.0-rc1.2",
-  "createdAt": "2026-12-10T08:21:48.940Z",
-  "sourceFingerprintSha256": "a84472e3ff834f4cc0455a266c76a6013121940085973958a49c77f12744a09f",
+  "createdAt": "2026-12-14T20:03:02.530Z",
+  "sourceFingerprintSha256": "4ab8643f2b520a948ad2dd413a9037cf86cbc279fc3ebdb554b3758bd0a5b2b9",
   "upstreamCommit": "fe3766872fc92fae3c71f56afd83119b04ca017c",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
@@ -139,8 +139,8 @@
     },
     {
       "path": "docs/RC1_QUICKSTART.md",
-      "bytes": 8166,
-      "sha256": "8842034c01a324078bd9b575e264237071c8eaaf3adc8853867a1ca29de2ea43"
+      "bytes": 9640,
+      "sha256": "0d0080226e2a0cd3c6e774c880f2c5fae6eed75e4f2c862eec1c7087b66da9bc"
     },
     {
       "path": "docs/RC1_RELEASE_2026-11-13.md",
@@ -219,8 +219,8 @@
     },
     {
       "path": "monitor21.html",
-      "bytes": 492707,
-      "sha256": "1484ea6d9551535f2f203c5b6461813a05df77dc98d9843db93330b401221074"
+      "bytes": 493118,
+      "sha256": "24729d87923f0b394a357b5faf99697bf013f8a94844c957ccef8684dbc4c350"
     },
     {
       "path": "package-lock.json",
@@ -229,8 +229,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 2485,
-      "sha256": "9621d523a7702e04c73def276092fe156f9047d05f86f008d34a2c43f87d773c"
+      "bytes": 2559,
+      "sha256": "e276d12f69573a98c78b164fe3385e921e70fc40540ec05f4dd1a3a38a1d2a7e"
     },
     {
       "path": "plugins/arena-mcp/.gitignore",
@@ -544,8 +544,8 @@
     },
     {
       "path": "src/agent/session.ts",
-      "bytes": 38218,
-      "sha256": "421801e3aeaed1d1ce41fc0a29d1195edbc451f3deebd24055db6621c76dac56"
+      "bytes": 38990,
+      "sha256": "8471e813d42c0f9a4655a32a55e664badb2562078c7581230328d43cf76b8743"
     },
     {
       "path": "src/agent/settings-audit.test.ts",
@@ -554,8 +554,8 @@
     },
     {
       "path": "src/agent/settings-audit.ts",
-      "bytes": 7480,
-      "sha256": "978611b2254c9af458ef16fbd87573a77ffd35af7db7cf097513c583cba253d4"
+      "bytes": 7816,
+      "sha256": "7783a51c2b789b663a7ec1080cf2d425a4cf69da8abda700f5d6f17ad7da9fb3"
     },
     {
       "path": "src/agent/signed-intent-recovery.ts",
@@ -659,8 +659,8 @@
     },
     {
       "path": "src/cli/main.ts",
-      "bytes": 37375,
-      "sha256": "d12173a4a328ed4ec3ea9a0721b59a935ffb6d9bdb9d038563a627232af3da94"
+      "bytes": 37845,
+      "sha256": "99b7ca7b4c675625b5c2b9a8dad968c673b3f2febb6716b35dc0e6e5a587d36a"
     },
     {
       "path": "src/cli/monitor.ts",
@@ -689,13 +689,13 @@
     },
     {
       "path": "src/cli/rc1-start.test.ts",
-      "bytes": 686,
-      "sha256": "d3e0a5cd61755b8197dfc3c2dcdf5caede78ce3baef8a8f22d03505e5b5ec156"
+      "bytes": 1067,
+      "sha256": "a144b405cf08d63a391835ee396696219c7c226d0d6a2bd82878b98e676ce934"
     },
     {
       "path": "src/cli/rc1-start.ts",
-      "bytes": 2821,
-      "sha256": "9d7d140a4bfeab7d3fdb7444f455e56d11ddfb585d4daed5c94f67a0f4036650"
+      "bytes": 3100,
+      "sha256": "f8cb9e8c799b3e4699dab02b150f2f96e0d8dc54f558eb32b6b63a727cd097af"
     },
     {
       "path": "src/cli/reconcile-forecasts.ts",
@@ -1069,13 +1069,13 @@
     },
     {
       "path": "src/core/settings.test.ts",
-      "bytes": 2282,
-      "sha256": "f3e73cadf5b6a7ac0bf6714b188a1e6a9c5d2c35521859c7ff3914efbe56a0fa"
+      "bytes": 3133,
+      "sha256": "a275b0a63a2b7f632d812bab7ad5c265c0b5b189481a5c54acbe2e35893703a8"
     },
     {
       "path": "src/core/settings.ts",
-      "bytes": 19254,
-      "sha256": "ae08e33f2da97200f60129af398385b22d7e17d147c0d7537af6c115634b6987"
+      "bytes": 19604,
+      "sha256": "aa3b546974808e9cf8061bc3df71aedf6b62fc26b700b888616442663115df11"
     },
     {
       "path": "src/core/storage.test.ts",
@@ -1334,8 +1334,8 @@
     },
     {
       "path": "src/llm/server-support.ts",
-      "bytes": 20618,
-      "sha256": "33d12ea06db8c9d01712b1c343486fe113cb468eb983631d36f025d3e65bcdcb"
+      "bytes": 20781,
+      "sha256": "d2fbd2236e4953c2343ce5a5ad5479b7379f2b0a852b7a6b4d7c208fa202151e"
     },
     {
       "path": "src/llm/session.test.ts",
@@ -1399,13 +1399,13 @@
     },
     {
       "path": "src/monitor/server.test.ts",
-      "bytes": 49088,
-      "sha256": "6edc1a943f3e12eb265a472874215c139dcb133f44ce88a51135887b9ef1661a"
+      "bytes": 49189,
+      "sha256": "d7afe7aa1cce5b958216b4c1cbe2c070ae179a3c6492c5b9e6e804fbc7106a34"
     },
     {
       "path": "src/monitor/server.ts",
-      "bytes": 70214,
-      "sha256": "ac11d0ac39720e7ae45312168ce1f156204f8022566f536d54fd415a02af5c4a"
+      "bytes": 70337,
+      "sha256": "289cf4601614a5556ec829fb6c2aa72a010abbf23ac8f6327fce525f0f1145fb"
     },
     {
       "path": "src/monitor/worker.ts",
@@ -1466,6 +1466,16 @@
       "path": "src/public-rc1/display-name-service.ts",
       "bytes": 6763,
       "sha256": "b924746dc76035fb3135c38595cb6b35349c36ab52ff64b0dd8ec59352874643"
+    },
+    {
+      "path": "src/public-rc1/event-wake.test.ts",
+      "bytes": 1935,
+      "sha256": "1eeee5596c2fbc23c173a78ce234afa7a32e3e4310764b8299a317145b541625"
+    },
+    {
+      "path": "src/public-rc1/event-wake.ts",
+      "bytes": 8080,
+      "sha256": "4709be223f958197129436f4e7d3459fc0f84f2aa9165ef18815fd62a250bf06"
     },
     {
       "path": "src/public-rc1/faucet-admission.test.ts",
