@@ -818,7 +818,9 @@ export async function runAgentSession(
             sessionEligibility,
             notes: [`remainingCooldownMs=${Math.max(0, remainingMs)}`],
           });
-          await sleep(Math.min(remainingMs, Number(rt.pollMs ?? sessionCfg.pollMs)));
+          const pollMs = Number(rt.pollMs ?? sessionCfg.pollMs);
+          const pushEnabled = sessionCfg.eventsWake && rt.eventsPushEnabled !== false;
+          await sleep(pushEnabled ? Math.min(remainingMs, pollMs) : pollMs);
           continue;
         }
       }

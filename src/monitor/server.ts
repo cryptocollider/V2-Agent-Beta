@@ -351,20 +351,20 @@ function sendJson(res: http.ServerResponse, statusCode: number, payload: unknown
   res.end(JSON.stringify(payload));
 }
 
-function assertSameOriginJsonMutation(req: http.IncomingMessage): void {
+function assertSameOriginJsonMutation(req: http.IncomingMessage, operation = "points conversion"): void {
   const remote = String(req.socket.remoteAddress ?? "").replace(/^::ffff:/, "");
   if (remote !== "127.0.0.1" && remote !== "::1") {
-    throw new Error("signed points controls are loopback-only");
+    throw new Error(`${operation} is loopback-only`);
   }
   if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
-    throw new Error("points conversion requires application/json");
+    throw new Error(`${operation} requires application/json`);
   }
   const origin = String(req.headers.origin ?? "");
   const host = String(req.headers.host ?? "");
   if (!["127.0.0.1","localhost","[::1]"].includes(new URL("http://"+host).hostname)) throw Error("Wallet controls require a loopback Host");
   const localControlHeader = req.headers["x-collider-local-control"] === "1";
   if (!localControlHeader && (!origin || !host || new URL(origin).host !== host)) {
-    throw new Error("points conversion requires a same-origin monitor request");
+    throw new Error(`${operation} requires a same-origin monitor request`);
   }
 }
 
@@ -845,7 +845,7 @@ export async function startMonitorServer(cfg: ServerConfig = {}): Promise<http.S
     if (url.pathname === "/api/settings" && req.method === "POST") {
       try {
         const json = await readJsonBody(req);
-        if (Object.hasOwn(json, "eventsPushEnabled")) assertSameOriginJsonMutation(req);
+        if (Object.hasOwn(json, "eventsPushEnabled")) assertSameOriginJsonMutation(req, "Live push settings");
         const saved = await saveSettingsAndRuntime(json, dataDir, bridge);
         sendJson(res, 200, {
           ok: true,

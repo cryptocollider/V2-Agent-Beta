@@ -579,9 +579,10 @@ test("settings routes persist onboarding and tolerate stalled runtime bridge wri
   const started = Date.now();
   const saved = await fetchJson(`${baseUrl}/api/settings`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", origin: baseUrl },
     body: JSON.stringify({
       minThrowUsd: 3,
+      eventsPushEnabled: false,
     }),
   });
   const elapsedMs = Date.now() - started;
@@ -593,6 +594,7 @@ test("settings routes persist onboarding and tolerate stalled runtime bridge wri
 
   const persisted = await fetchJson(`${baseUrl}/api/settings`);
   assert.equal(persisted.minThrowUsd, 3);
+  assert.equal(persisted.eventsPushEnabled, false);
 });
 
 test("manager API exposes explicit replay svg export through the bridge", async (t) => {
