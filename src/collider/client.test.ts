@@ -8,12 +8,47 @@ import test from "node:test";
 import { TypedDataEncoder } from "ethers";
 
 import { ColliderClient } from "./client.js";
+import { GAME_STATUS, MASK_LIVE, MASK_OPEN, MASK_SETTLED } from "./masks.js";
 import type { PlaceThrowArgs, PreparedSignedIntent, Rc1AuthContext } from "./types.js";
 import { AgentWallet } from "./wallet.js";
 
 function bytes(hexByte: string): number[] {
   return Array.from(Buffer.from(hexByte.repeat(32), "hex"));
 }
+
+test("game discovery follows changing unmasked inventory even when live-mask replies stay frozen", async (t) => {
+  const old = { game_id: "old-game", status: GAME_STATUS.OPEN };
+  const next = { game_id: "new-game", status: GAME_STATUS.OPEN };
+  const armed = { game_id: "armed-game", status: GAME_STATUS.ARMED };
+  const closed = { game_id: "closed-game", status: GAME_STATUS.CLOSED };
+  const settled = { ...old, status: GAME_STATUS.SETTLED };
+  let inventory: { game_id: string; status: number }[] = [old];
+  const requests: unknown[][] = [];
+  const server = createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const call = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    assert.equal(call.method, "colliderV2.listGames");
+    requests.push(call.params);
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ jsonrpc: "2.0", id: call.id, result: call.params.length ? [old] : inventory }));
+  });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => new Promise<void>(resolve => server.close(() => resolve())));
+  const addr = server.address();
+  assert.ok(addr && typeof addr !== "string");
+  const client = new ColliderClient(`http://127.0.0.1:${addr.port}`);
+
+  assert.deepEqual(await client.listGames(MASK_LIVE), [old]);
+  inventory = [settled, armed, closed, next];
+  assert.deepEqual(await client.listGames(MASK_LIVE), [armed, next]);
+  assert.deepEqual(await client.listGames(MASK_OPEN), [next]);
+  assert.deepEqual(await client.listGames(MASK_SETTLED), [settled]);
+  assert.deepEqual(await client.listGames(0), []);
+  assert.deepEqual(await client.listGames(), inventory);
+  for (const bad of [-1, 256, 1.25]) await assert.rejects(client.listGames(bad), RangeError);
+  assert.deepEqual(requests, Array.from({ length: 6 }, () => []));
+});
 
 test("RC1 client prepares, signs, submits once, and distinguishes business outcome", async () => {
   for (const throwAccepted of [true, false]) {

@@ -1,8 +1,8 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
   "version": "0.2.0-rc1.2",
-  "createdAt": "2026-12-14T20:03:02.530Z",
-  "sourceFingerprintSha256": "4ab8643f2b520a948ad2dd413a9037cf86cbc279fc3ebdb554b3758bd0a5b2b9",
+  "createdAt": "2026-12-15T06:29:39.901Z",
+  "sourceFingerprintSha256": "e84ca05bcf86e1d412f422811516903b9760ce20a8b9db57c0dc85ef304686ee",
   "upstreamCommit": "fe3766872fc92fae3c71f56afd83119b04ca017c",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
@@ -739,13 +739,13 @@
     },
     {
       "path": "src/collider/client.test.ts",
-      "bytes": 7360,
-      "sha256": "25d114da23ee719f6b793a0ab300698c2754b6052b6fb9af641f828251150c91"
+      "bytes": 9333,
+      "sha256": "ec5e8d6733177dfc5357db29009a5a405f32e8cdcad03c933684dacbcdf2f305"
     },
     {
       "path": "src/collider/client.ts",
-      "bytes": 15722,
-      "sha256": "d2275bfe0f004c64f1dc2b5489cb423914ce8fe76320ba46683bac2f47dfbefb"
+      "bytes": 16260,
+      "sha256": "f4efc5b433ee82464afd0b2cd59fffafeeeb30e37b19aff4f2e9dc419e8cc69b"
     },
     {
       "path": "src/collider/fixtures/native-signing-vectors.json",

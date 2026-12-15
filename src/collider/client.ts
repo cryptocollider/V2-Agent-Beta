@@ -96,7 +96,15 @@ export class ColliderClient {
   }
 
   async listGames(statusMask?: number): Promise<GameListItem[]> {
-    return this.rpc.call<GameListItem[]>("colliderV2.listGames", statusMask == null ? [] : [statusMask]);
+    if (statusMask != null && (!Number.isInteger(statusMask) || statusMask < 0 || statusMask > 0xff)) {
+      throw new RangeError("Game status mask must be an unsigned 8-bit integer");
+    }
+    // Use one inventory for every caller. The public masked read has served stale
+    // rows during live play. This read is still only a discovery hint before canonical checks.
+    const games = await this.rpc.call<GameListItem[]>("colliderV2.listGames", []);
+    if (statusMask == null) return games;
+    return games.filter(({ status }) =>
+      Number.isInteger(status) && status >= 0 && status < 8 && (statusMask & (1 << status)) !== 0);
   }
 
   async getGame(gameId: Hex32): Promise<unknown> {
