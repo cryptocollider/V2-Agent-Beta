@@ -1,5 +1,5 @@
 // Adapted from review revision r03 of the Collider faucet admission v4 reader.
-import { PUBLIC_RC1, PUBLIC_ASSETS } from './contract.js';
+import { PUBLIC_RC1, PUBLIC_ASSETS, assertPublicReadiness } from './contract.js';
 import { PublicHttpError, retryAfterMs } from './http.js';
 
 const purpose = 'external-test-wallet-grant-only';
@@ -161,7 +161,7 @@ function assertReadinessProof(snapshot: Body, deposits: Body, withdrawals: Body)
   }
 }
 
-function validateReadiness({ status, body }: ResponseSample, now: number, depositOnly = false) {
+function validateReadiness({ status, body }: ResponseSample, now: number) {
   requireAdmission(matches(body, {
     collectorVersion: 'v4', admissionPolicy: 'queue-with-warning-v1', mode: 'readiness_shadow',
     public_ready: false, signing_enabled: false, ready: status === 200,
@@ -176,12 +176,7 @@ function validateReadiness({ status, body }: ResponseSample, now: number, deposi
   const expectedReasons = [];
   for (const name of names) {
     const operation = body.operations[name];
-    if (depositOnly && name === 'withdrawals' && operation?.status === 'blocked') {
-      requireAdmission(operation.ready === false && operation.canSubmit === false && Array.isArray(operation.reasons) &&
-        operation.reasons.length > 0 && operation.reasons.every((reason: unknown) => typeof reason === 'string' && reason.length > 0), 'invalid withdrawal hold');
-    } else {
-      assertOperation(operation, name, body);
-    }
+    assertOperation(operation, name, body);
     for (const reason of operation.reasons) expectedReasons.push(`${name}: ${reason}`);
   }
   requireAdmission(body.ready === (deposits.ready && withdrawals.ready) && Array.isArray(body.reasons) &&
@@ -191,16 +186,27 @@ function validateReadiness({ status, body }: ResponseSample, now: number, deposi
   return body;
 }
 
-/** Public Fuji source writes use deposit admission and never treat it as Collider credit. */
+/** Source writes require scoped admission. Collider credit is checked separately. */
 export async function readPublicDepositAdmission(fetchFn = globalThis.fetch, now = Date.now) {
-  const sample = await readAdmissionJson(fetchFn, readinessUrl, [200, 503], { accept: 'application/json' });
-  try {
-    const { deposits } = validateReadiness(sample, now(), true).operations;
-    return { warning: deposits.warning as string | null };
-  } catch (error) {
-    if (sample.status === 503) throw new PublicHttpError(sample.status, sample.retryAfter);
-    throw error;
+  const { status, retryAfter, body } = await readAdmissionJson(fetchFn, readinessUrl, [200, 503],
+    { accept: 'application/json', 'X-Collider-Agent-Admission': '1' });
+  const at = now();
+  if (status === 200 && !Object.hasOwn(body, 'agentDepositAdmission')) {
+    assertPublicReadiness(body, at);
+    return { warning: null };
   }
+  const decision = body.agentDepositAdmission;
+  const scoped = record(decision) && decision.schema === 'collider.fuji.agent-admission/1' &&
+    decision.purpose === 'agent-custody-deposit' && matches(decision.scope, scopePins) &&
+    Number.isSafeInteger(at) && Number.isSafeInteger(decision.checkedAtMs) && Number.isSafeInteger(decision.expiresAtMs) &&
+    decision.checkedAtMs > 0 && decision.checkedAtMs <= at && at < decision.expiresAtMs;
+  if (status === 503) {
+    if (scoped && decision.status === 'queued' && typeof decision.warning === 'string' &&
+      decision.warning.trim().length > 0 && decision.warning.length <= 256) return { warning: decision.warning as string };
+    throw new PublicHttpError(status, retryAfter);
+  }
+  requireAdmission(scoped && decision.status === 'ready' && decision.warning === null, 'invalid agent deposit readiness');
+  return { warning: null };
 }
 
 function validateHealth(health: Body, readiness: Body, now: number) {

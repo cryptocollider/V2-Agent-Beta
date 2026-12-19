@@ -17,14 +17,17 @@ export function authFixture(user:string,epoch=7):any{return {network_id:5,domain
 export function readinessFixture(now=Date.now()):any{return {ready:true,reasons:[],checkedAtMs:now-1000,expiresAtMs:now+19000,scope:{networkId:5,evmChainId:43113,
   chainIdCb58:P.chain,networkDomain:P.domain,contract:P.custody,routeId:P.route,assets:Object.fromEntries(PUBLIC_ASSETS.map(a=>[a.asset,
     {symbol:a.symbol,token:a.token,policyHash:a.policy,decimals:a.decimals,minDepositAmount:a.minimum,minWithdrawalAmount:a.minimum,depositsEnabled:true}]))}};}
-export function challengeFixture(wallet:string,now:number):any{
+export function challengeFixture(wallet:string,now:number,policyDigest=POLICY_SHA256):any{
   const issued=Math.floor(now/1000),expiry=issued+600,nonce="ab".repeat(16),address=wallet.toLowerCase();
   return {address,nonce,expires_at:expiry,message:["Collider Fuji RC1 test-token faucet","Network: Fuji C-Chain 43113","Collider chain: "+P.chain,
     "Wallet: "+address,"Nonce: "+nonce,"Issued: "+issued,"Expires: "+expiry,"Deployment: "+P.deployment,"Network domain: "+P.domain,
-    "Route: "+P.route,"Custody: "+P.custody,"Asset: "+P.clc,"Token: "+P.token,"Grant policy: "+POLICY_SHA256,
+    "Route: "+P.route,"Custody: "+P.custody,"Asset: "+P.clc,"Token: "+P.token,"Grant policy: "+policyDigest,
     "CLC base units: "+P.grant,"AVAX gas wei: "+P.gasGrant,"One test-only claim; no transfer or custody approval is authorized."].join("\n")};
 }
-export async function fundingFixture(t:{after:(fn:()=>Promise<unknown>)=>unknown}){
+type GrantFixture = {
+  digest: string; claimCount: number; policy: Record<string, unknown>; challengeDigest?: string;
+};
+export async function fundingFixture(t:{after:(fn:()=>Promise<unknown>)=>unknown},campaign?:GrantFixture){
   const dir=await mkdtemp(path.join(tmpdir(),"public-rc1-funding-"));t.after(()=>rm(dir,{recursive:true,force:true}));
   // Ephemeral fixture key, never committed or selected by production startup.
   const ephemeral=Wallet.createRandom();const wallet=(await AgentWallet.load({signingKeyEnv:"FIXTURE_ONLY"},{FIXTURE_ONLY:ephemeral.privateKey}))!;
@@ -41,7 +44,8 @@ export async function fundingFixture(t:{after:(fn:()=>Promise<unknown>)=>unknown
     checkpoints:[] as string[],receipts:new Map<string,any>(),calls:[] as string[]};
   const event=(name:string,args:unknown[],address:string)=>({address,...EVENTS.encodeEventLog(EVENTS.getEvent(name)!,args)});
   const receipt=(hash:string,from:string,to:string,logs:any[]=[])=>({transactionHash:hash,from,to,status:"0x1",blockNumber:"0x3e8",blockHash,logs});
-  const grant=()=>({...FAUCET_SCOPE,address:wallet.address.toLowerCase(),amount:P.grant,gas_wei:P.gasGrant,stage:"COMPLETE",token_tx_id:tokenHash,gas_tx_id:gasHash});
+  const grant=()=>({...FAUCET_SCOPE,grant_policy_sha256:campaign?.digest??POLICY_SHA256,address:wallet.address.toLowerCase(),amount:P.grant,gas_wei:P.gasGrant,stage:"COMPLETE",token_tx_id:tokenHash,gas_tx_id:gasHash});
+  const challenge=()=>challengeFixture(wallet.address,now().getTime(),campaign?.challengeDigest??campaign?.digest);
   const tokenTransfer=new Interface(["function transfer(address recipient,uint256 amount)"]);
   const custodyCode="0x"+(await readFile("assets/public-rc1-20261104/custody-runtime.bin")).toString("hex");
   const tokenCode="0x"+(await readFile("assets/public-rc1-20261104/clc-runtime.hex","utf8")).trim().replace(/^0x/,"");
@@ -103,11 +107,12 @@ export async function fundingFixture(t:{after:(fn:()=>Promise<unknown>)=>unknown
     const times={checkedAtMs:now().getTime()-1000,expiresAtMs:now().getTime()+19000};
     if(url===P.readiness)return state.readinessHeld?response(503,{ready:false}):response(sample.readiness.httpStatus,{...sample.readiness.body,...times});
     if(url.endsWith("/healthz"))return state.healthUnavailable?response(503,{}):response(200,{...sample.health.body,
+      ...(campaign&&{grant_policy_sha256:campaign.digest,grant_policy:campaign.policy,claim_count:campaign.claimCount}),
       readiness_checked_at_ms:times.checkedAtMs,readiness_expires_at_ms:times.expiresAtMs});
     if(url.includes("/v1/claims/"))return state.claimUnavailable?response(503,{}):state.claim?response(200,grant()):response(404,{});
-    if(url.includes("/v1/challenge?")){state.challenges++;return response(200,challengeFixture(wallet.address,now().getTime()));}
+    if(url.includes("/v1/challenge?")){state.challenges++;return response(200,challenge());}
     if(url.endsWith("/v1/claim")&&init?.method==="POST"){
-      const body=JSON.parse(String(init.body));if(verifyMessage(challengeFixture(wallet.address,now().getTime()).message,body.signature).toLowerCase()!==wallet.address.toLowerCase())throw Error("bad EIP-191 fixture signature");
+      const body=JSON.parse(String(init.body));if(verifyMessage(challenge().message,body.signature).toLowerCase()!==wallet.address.toLowerCase())throw Error("bad EIP-191 fixture signature");
       state.claim=true;state.claimWrites++;state.tokenBalance=BigInt(P.grant);
       if(state.claimLostResponse){state.claimLostResponse=false;throw Error("fixture lost admission response");}return response(200,grant());
     }throw Error("unexpected fixture HTTP route");

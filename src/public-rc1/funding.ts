@@ -7,14 +7,17 @@ import type { AgentSettings } from "../core/settings.js";
 import type { Rc1AuthContext } from "../collider/types.js";
 import { JsonRpcClient } from "../core/rpc.js";
 import { CUSTODY, ERC20, readBool, readUint, type StoredEvmTransaction, type FujiTestnetFundingResult } from "../core/fuji-testnet-funding.js";
-import { PUBLIC_RC1, GRANT_POLICY, FAUCET_SCOPE, POLICY_SHA256, assertPublicAuth, assertPublicScope, requirePublic } from "./contract.js";
+import { PUBLIC_RC1, POLICY_SHA256, assertPublicAuth, requirePublic } from "./contract.js";
+import { assertV4GrantScope, readV4GrantAdmission, type V4GrantScope } from "./grant-capacity.js";
 import { assertPublicSettings } from "./profile.js";
 import { AwaitingFaucetSetupError, PublicHttpError, publicJson } from "./http.js";
-import { FAUCET_ADMISSION_HEADERS, readFaucetAdmission, readPublicDepositAdmission } from "./faucet-admission.js";
+import { FAUCET_ADMISSION_HEADERS, readPublicDepositAdmission } from "./faucet-admission.js";
 import { finalizedReceipt, signPublicOperation, verifyDepositEvent, verifyGrantLeg, verifyPublicStored, type RpcCaller } from "./receipts.js";
 
+export { assertFaucetHealth } from "./grant-capacity.js";
+
 const SCHEMA="collider.agent1.public-funding.v1";
-type Journal={schema:typeof SCHEMA;scope:typeof FAUCET_SCOPE;wallet:string;stage:string;createdAt:string;updatedAt:string;
+type Journal={schema:typeof SCHEMA;scope:V4GrantScope;wallet:string;stage:string;createdAt:string;updatedAt:string;
   baselineCumulative:string;baselineCredit:string;expectedCumulative:string;expectedCredit:string;
   faucetAdmission?:{version:"v4";depositStatus:string;warning:string|null};
   challengeRequestedAt?:string;challenge?:{nonce:string;expiresAt:number;messageHash:string};claimAttemptedAt?:string;claim?:any;
@@ -40,19 +43,10 @@ export async function hasUnfinishedPublicFunding(dataDir:string,address:string):
   catch(error){ if((error as NodeJS.ErrnoException).code==="ENOENT")return false; throw error; }
   const journal=JSON.parse(text) as Journal|null;
   requirePublic(journal?.schema===SCHEMA&&journal.wallet===address.toLowerCase(),"funding journal schema/wallet mismatch");
-  assertPublicScope(journal.scope);
+  assertV4GrantScope(journal.scope);
   return journal.stage!=="COMPLETE";
 }
-export function assertFaucetHealth(health:any,now=Date.now()):void{
-  assertPublicScope(health);
-  requirePublic(health.ready===true&&health.network==="fuji"&&health.faucet==="test-only"&&health.amount===PUBLIC_RC1.grant&&health.gas_wei===PUBLIC_RC1.gasGrant
-    &&Number.isSafeInteger(health.claim_count)&&health.claim_count>=0&&health.claim_count<20&&health.readiness_expires_at_ms>now,"faucet held/exhausted/not scoped ready");
-  requirePublic(health.grant_policy&&Object.keys(health.grant_policy).length===Object.keys(GRANT_POLICY).length
-    &&Object.entries(GRANT_POLICY).every(([k,v])=>health.grant_policy[k]===v),"sealed grant policy/caps changed");
-  requirePublic(/^\d+$/.test(health.inventory_token_base)&&BigInt(health.inventory_token_base)>=BigInt(PUBLIC_RC1.grant)
-    &&/^\d+$/.test(health.inventory_gas_wei)&&BigInt(health.inventory_gas_wei)>=57000000000000000n,"faucet token/gas inventory insufficient");
-}
-export function assertChallenge(challenge:any,wallet:string,now=Date.now()):void{
+export function assertChallenge(challenge:any,wallet:string,now=Date.now(),policyDigest=POLICY_SHA256):void{
   const address=wallet.toLowerCase(),nonce=challenge?.nonce,expiry=challenge?.expires_at;
   requirePublic(challenge?.address===address&&typeof nonce==="string"&&/^[0-9a-f]{32}$/.test(nonce)
     &&Number.isSafeInteger(expiry)&&expiry*1000>now&&expiry*1000<=now+600000,"challenge recipient/nonce/expiry mismatch");
@@ -60,19 +54,19 @@ export function assertChallenge(challenge:any,wallet:string,now=Date.now()):void
   const message=["Collider Fuji RC1 test-token faucet","Network: Fuji C-Chain 43113","Collider chain: "+PUBLIC_RC1.chain,
     "Wallet: "+address,"Nonce: "+nonce,"Issued: "+issued,"Expires: "+expiry,"Deployment: "+PUBLIC_RC1.deployment,
     "Network domain: "+PUBLIC_RC1.domain,"Route: "+PUBLIC_RC1.route,"Custody: "+PUBLIC_RC1.custody,"Asset: "+PUBLIC_RC1.clc,
-    "Token: "+PUBLIC_RC1.token,"Grant policy: "+POLICY_SHA256,"CLC base units: "+PUBLIC_RC1.grant,"AVAX gas wei: "+PUBLIC_RC1.gasGrant,
+    "Token: "+PUBLIC_RC1.token,"Grant policy: "+policyDigest,"CLC base units: "+PUBLIC_RC1.grant,"AVAX gas wei: "+PUBLIC_RC1.gasGrant,
     "One test-only claim; no transfer or custody approval is authorized."].join("\n");
   requirePublic(issued*1000<=now+5000&&challenge.message===message,"challenge domain/purpose/message differs");
 }
-function assertClaim(claim:any,wallet:string):void{
-  assertPublicScope(claim);requirePublic(claim.address===wallet.toLowerCase()&&claim.amount===PUBLIC_RC1.grant&&claim.gas_wei===PUBLIC_RC1.gasGrant
+function assertClaim(claim:any,wallet:string,scope:V4GrantScope):void{
+  assertV4GrantScope(claim,scope.grant_policy_sha256);requirePublic(claim.address===wallet.toLowerCase()&&claim.amount===PUBLIC_RC1.grant&&claim.gas_wei===PUBLIC_RC1.gasGrant
     &&["QUEUED","TOKEN_SIGNED_UNCERTAIN","TOKEN_FINAL","GAS_SIGNED_UNCERTAIN","GAS_FINAL","COMPLETE"].includes(claim.stage),"claim wallet/grant/stage mismatch");
 }
-async function assertOperatorProof(file:string|null):Promise<void>{
+async function readOperatorProofScope(file:string|null):Promise<V4GrantScope>{
   if(!file)throw new AwaitingFaucetSetupError("owner-reviewed funded HTTPS faucet proof required");
   const proof=await load(file);requirePublic(proof?.schema==="collider.agent1.public-faucet-operator-proof.v1"&&proof.operatorApproved===true
     &&proof.endpointVerified===true&&proof.inventoryVerified===true&&proof.endpoint===PUBLIC_RC1.faucet,"operator faucet proof missing/unapproved");
-  assertPublicScope(proof.scope);
+  return assertV4GrantScope(proof.scope);
 }
 export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir:string;wallet:AgentWallet;
   acceptScopedFaucet?:boolean;
@@ -102,7 +96,7 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
   };
   try{
     journal=await load(file) as Journal|null;
-    if(journal){requirePublic(journal.schema===SCHEMA&&journal.wallet===wallet.address.toLowerCase(),"journal schema/wallet mismatch");assertPublicScope(journal.scope);}
+    if(journal){requirePublic(journal.schema===SCHEMA&&journal.wallet===wallet.address.toLowerCase(),"journal schema/wallet mismatch");assertV4GrantScope(journal.scope);}
     if(journal)delete journal.error;
     for(const name of ["rc1-intent-state.json","rc1-points-conversion-state.json","rc1-withdrawal-state.json","public-cancellation-state.json"]){const other=await load(path.join(dataDir,name));requirePublic(!other?.pending,"pending native operation blocks new funding");}
     assertPublicAuth(await native.call<Rc1AuthContext>("colliderV2.getAuthContext",[wallet.userId]),wallet.userId);
@@ -115,25 +109,37 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
     }
     const cumulative=await readUint(evm,PUBLIC_RC1.custody,CUSTODY,"cumulativeDeposits",[PUBLIC_RC1.clc,wallet.address]);
     if(!journal)requirePublic(cumulative===BigInt(currentCredit),"preexisting source deposit credit not reconciled; no new deposit");
-    if(!journal){journal={schema:SCHEMA,scope:FAUCET_SCOPE,wallet:wallet.address.toLowerCase(),stage:"CHECKING",createdAt:now().toISOString(),updatedAt:now().toISOString(),
-      baselineCumulative:cumulative.toString(),baselineCredit:currentCredit,expectedCumulative:(cumulative+BigInt(PUBLIC_RC1.grant)).toString(),expectedCredit:(BigInt(currentCredit)+BigInt(PUBLIC_RC1.grant)).toString()};await persist("CHECKING");}
-    requirePublic(BigInt(journal.expectedCumulative)===BigInt(journal.baselineCumulative)+BigInt(PUBLIC_RC1.grant)
+    const newJournal=(scope:V4GrantScope):Journal=>({
+      schema:SCHEMA,scope,wallet:wallet.address.toLowerCase(),stage:"CHECKING",createdAt:now().toISOString(),updatedAt:now().toISOString(),
+      baselineCumulative:cumulative.toString(),baselineCredit:currentCredit,expectedCumulative:(cumulative+BigInt(PUBLIC_RC1.grant)).toString(),
+      expectedCredit:(BigInt(currentCredit)+BigInt(PUBLIC_RC1.grant)).toString(),
+    });
+    if(journal)requirePublic(BigInt(journal.expectedCumulative)===BigInt(journal.baselineCumulative)+BigInt(PUBLIC_RC1.grant)
       &&BigInt(journal.expectedCredit)===BigInt(journal.baselineCredit)+BigInt(PUBLIC_RC1.grant),"journal grant target changed");
-    if(journal.stage!=="COMPLETE"){
+    if(journal?.stage!=="COMPLETE"){
       // Status always precedes health/admission. Recovery remains possible when NEW admission is held.
       let claim:any;
       try{claim=await http<any>(PUBLIC_RC1.faucet+"/v1/claims/"+wallet.address.toLowerCase(),{},true);}
-      catch{if(journal.claim?.stage==="COMPLETE")claim=journal.claim;else throw new AwaitingFaucetSetupError("claim status unavailable; preserve the original wallet/journal");}
+      catch{if(journal?.claim?.stage==="COMPLETE")claim=journal.claim;else throw new AwaitingFaucetSetupError("claim status unavailable; preserve the original wallet/journal");}
+      if(claim&&!journal){
+        const originalScope=assertV4GrantScope(claim);
+        assertClaim(claim,wallet.address,originalScope);
+        journal=newJournal(originalScope);
+        await persist("CHECKING");
+      }
       if(!claim){
-        requirePublic(!journal.challengeRequestedAt&&!journal.claimAttemptedAt&&!journal.challenge&&!journal.claim,"claim admission uncertain; poll original wallet, never replace challenge");
-        if(!params.acceptScopedFaucet)await assertOperatorProof(settings.publicRc1!.faucetOperatorProofFile);
+        requirePublic(!journal?.challengeRequestedAt&&!journal?.claimAttemptedAt&&!journal?.challenge&&!journal?.claim,"claim admission uncertain; poll original wallet, never replace challenge");
+        const operatorScope=params.acceptScopedFaucet?null:await readOperatorProofScope(settings.publicRc1!.faucetOperatorProofFile);
         let admission;
         try {
-          admission=await readFaucetAdmission({fetchFn:d.fetchFn,now:()=>now().getTime(),assertFaucetHealth});
+          admission=await readV4GrantAdmission({fetchFn:d.fetchFn,now:()=>now().getTime()});
         } catch (error) {
           if(error instanceof PublicHttpError && error.status===503)throw new AwaitingPublicFaucetHealthError(error.retryAfterMs);
           throw new AwaitingFaucetSetupError("external wallet grant admission unavailable or invalid");
         }
+        if(operatorScope)assertV4GrantScope(admission.scope,operatorScope.grant_policy_sha256);
+        if(!journal){journal=newJournal(admission.scope);await persist("CHECKING");}
+        assertV4GrantScope(admission.scope,journal.scope.grant_policy_sha256);
         journal.faucetAdmission={version:"v4",depositStatus:admission.depositStatus,warning:admission.warning};
         await persist("FAUCET_ADMISSION_CHECKED");
         const checkAdmissionWindow=()=>requirePublic(now().getTime()+2000<Math.min(admission.faucetReadyUntilMs,admission.depositReadyUntilMs),"external wallet grant admission expired");
@@ -141,7 +147,8 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
         journal.challengeRequestedAt=now().toISOString();
         await persist("CHALLENGE_REQUESTED");
         checkAdmissionWindow();
-        const challenge=await http<any>(PUBLIC_RC1.faucet+"/v1/challenge?address="+encodeURIComponent(wallet.address.toLowerCase()),{headers:FAUCET_ADMISSION_HEADERS});assertChallenge(challenge,wallet.address,now().getTime());
+        const challenge=await http<any>(PUBLIC_RC1.faucet+"/v1/challenge?address="+encodeURIComponent(wallet.address.toLowerCase()),{headers:FAUCET_ADMISSION_HEADERS});
+        assertChallenge(challenge,wallet.address,now().getTime(),journal.scope.grant_policy_sha256);
         journal.challenge={nonce:challenge.nonce,expiresAt:challenge.expires_at,messageHash:createHash("sha256").update(challenge.message).digest("hex")};await persist("CHALLENGE_JOURNALED");
         checkAdmissionWindow();
         const signature=await wallet.signPersonalMessage(challenge.message);journal.claimAttemptedAt=now().toISOString();await persist("CLAIM_ATTEMPTED");
@@ -149,8 +156,9 @@ export async function ensurePublicFunding(params:{settings:AgentSettings;dataDir
         try{claim=await http(PUBLIC_RC1.faucet+"/v1/claim",{method:"POST",headers:{"content-type":"application/json",...FAUCET_ADMISSION_HEADERS},body:JSON.stringify({address:wallet.address.toLowerCase(),nonce:challenge.nonce,signature})});}
         catch{claim=await http(PUBLIC_RC1.faucet+"/v1/claims/"+wallet.address.toLowerCase(),{},true);requirePublic(claim,"claim response uncertain; only poll original wallet");}
       }
+      requirePublic(journal,"original v4 claim journal missing");
       for(let polls=0;;polls++){
-        assertClaim(claim,wallet.address);journal.claim=claim;await persist("CLAIM_PENDING");if(claim.stage==="COMPLETE")break;
+        assertClaim(claim,wallet.address,journal.scope);journal.claim=claim;await persist("CLAIM_PENDING");if(claim.stage==="COMPLETE")break;
         requirePublic(polls<Math.ceil(settings.testnetAutoFunding!.claimTimeoutMs/5000),"original claim remains pending; no write retry");
         await sleep(Math.max(5000,settings.testnetAutoFunding!.claimPollMs));claim=await http(PUBLIC_RC1.faucet+"/v1/claims/"+wallet.address.toLowerCase());
       }

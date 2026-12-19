@@ -1,9 +1,9 @@
 {
   "schema": "agent1.rc1.source-manifest.v2",
   "version": "0.2.0-rc1.2",
-  "createdAt": "2026-12-15T06:29:39.901Z",
-  "sourceFingerprintSha256": "e84ca05bcf86e1d412f422811516903b9760ce20a8b9db57c0dc85ef304686ee",
-  "upstreamCommit": "fe3766872fc92fae3c71f56afd83119b04ca017c",
+  "createdAt": "2026-12-19T15:54:39.710Z",
+  "sourceFingerprintSha256": "b56e5a7ce4595fc194366c45317fb1084b8f4142ec2f630db26dc4e9a4596876",
+  "upstreamCommit": "4b01e4973a7b0e3f1cb4f5c13471499073a0d88e",
   "exclusions": "No runtime profiles, wallets, credentials, raw signed journals, dependencies, dist, run-specific pages, caches or desktop binaries.",
   "privateContentFindings": 0,
   "files": [
@@ -1479,23 +1479,28 @@
     },
     {
       "path": "src/public-rc1/faucet-admission.test.ts",
-      "bytes": 10288,
-      "sha256": "fcb98a27629429ba6c22f14a0d98bce6390cf690e33619f2c373a80d0b13abf4"
+      "bytes": 13640,
+      "sha256": "a708b944b9c7acb933443cdb553fa7e2e57372615817bbb5cdabd278e18cd9fb"
     },
     {
       "path": "src/public-rc1/faucet-admission.ts",
-      "bytes": 13895,
-      "sha256": "e71970b7c092eaae1d246c095679beae6f5a50faf6a98fb65bca3408a5a5b20d"
+      "bytes": 14337,
+      "sha256": "2fbcfa17e85e35a51cba27b0b2bf2ec12840c891f0d93fb7528fe7270c97dafc"
     },
     {
       "path": "src/public-rc1/fixtures.test-support.ts",
-      "bytes": 11493,
-      "sha256": "4a3a6bda2410b1466fe3016b83ef86e39e1ccefd7bedaedc83b20acbd5780323"
+      "bytes": 11879,
+      "sha256": "7f389f686bf99f5244ef28df3a5743e644c25bbce6b1057aa489100583f595cb"
     },
     {
       "path": "src/public-rc1/fixtures/faucet-v4-r03.json",
       "bytes": 66055,
       "sha256": "5a915238e58173988a7341b4777fad7ea951ea16ffff57470899d900c8c292ba"
+    },
+    {
+      "path": "src/public-rc1/fixtures/grant-capacity-r01.json",
+      "bytes": 4808,
+      "sha256": "ba928c4f71a89e5c666bf59731084e42ed41230945b87bd4ecc5f476db427fc6"
     },
     {
       "path": "src/public-rc1/funding.test.ts",
@@ -1504,8 +1509,18 @@
     },
     {
       "path": "src/public-rc1/funding.ts",
-      "bytes": 21498,
-      "sha256": "7022baf59f28be817f18af99e08a2401d0373261ea3d9454814ee38cffca54a7"
+      "bytes": 21389,
+      "sha256": "5daa28d9e90a05c708cf9adee74931c29ef9cfce5ea82f6387fccbcd68621fe3"
+    },
+    {
+      "path": "src/public-rc1/grant-capacity.test.ts",
+      "bytes": 4406,
+      "sha256": "19a2ff99eb52a87b99d5472c73a66c937b13c18ce4c7c09541c203de25dfad93"
+    },
+    {
+      "path": "src/public-rc1/grant-capacity.ts",
+      "bytes": 3500,
+      "sha256": "abf7481dedb4871f5c335092093782cd66f8bd39ce8f599aa33711cec81abce5"
     },
     {
       "path": "src/public-rc1/http.ts",
